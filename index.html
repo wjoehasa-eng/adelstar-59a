@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>디에이치 아델스타 59A 평면도 뷰어</title>
+<meta name="description" content="디에이치 아델스타 59A 타입 인터랙티브 평면도 뷰어">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231d1b18'/><text x='16' y='22' font-size='14' text-anchor='middle' fill='%23c9a271' font-family='sans-serif'>A</text></svg>">
+<style>
+  :root{
+    --paper:#f5f2ec;
+    --card:#ffffff;
+    --ink:#1d1b18;
+    --ink-soft:#514c45;
+    --muted:#8a8378;
+    --line:rgba(29,27,24,.09);
+    --line-strong:rgba(29,27,24,.16);
+    --accent:#a97c46;
+    --accent-soft:rgba(169,124,70,.12);
+    --shadow:0 28px 70px -46px rgba(40,32,20,.55), 0 2px 6px -2px rgba(40,32,20,.10);
+    --sans:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI","Malgun Gothic",sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(1200px 600px at 12% -10%, #fbf9f5 0%, rgba(251,249,245,0) 60%),
+                     radial-gradient(900px 500px at 100% 100%, #efeade 0%, rgba(239,234,222,0) 55%);
+    overflow:hidden;
+  }
+  .app{
+    height:100dvh; display:grid;
+    grid-template-rows:auto minmax(0,1fr) auto;
+    gap:clamp(10px,1.6vh,20px);
+    padding:clamp(14px,2.2vw,30px) clamp(14px,2.6vw,38px) clamp(10px,1.6vh,20px);
+  }
+
+  /* ---------- header ---------- */
+  header{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px}
+  .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+  .mark span{font-family:var(--serif);font-size:15px;color:#e2c69f;line-height:1}
+  h1{font-size:clamp(15px,1.35vw,18px); font-weight:650; letter-spacing:.01em; margin:0; line-height:1.2}
+  .sub-line{margin:3px 0 0; font-size:11.5px; color:var(--muted); letter-spacing:.05em}
+  .head-note{display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted); letter-spacing:.02em}
+  .keys{display:flex; align-items:center; gap:6px}
+  kbd{
+    font-family:var(--sans); font-size:10.5px; color:var(--ink-soft);
+    border:1px solid var(--line-strong); border-bottom-width:2px; border-radius:5px;
+    padding:2px 6px; background:#fff; letter-spacing:0;
+  }
+  .dot{width:3px;height:3px;border-radius:50%;background:var(--line-strong)}
+
+  /* ---------- main ---------- */
+  main{
+    display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+    gap:clamp(14px,1.8vw,28px); min-height:0;
+  }
+
+  .plan{
+    background:var(--card); border:1px solid var(--line); border-radius:22px;
+    box-shadow:var(--shadow); display:flex; flex-direction:column;
+    padding:clamp(12px,1.6vw,22px); min-height:0; position:relative; overflow:hidden;
+  }
+  .plan-head{display:flex; align-items:center; justify-content:space-between; padding:0 4px 10px}
+  .eyebrow{font-size:10px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase}
+  .plan-type{font-size:11px; color:var(--ink-soft); letter-spacing:.08em; border:1px solid var(--line-strong); border-radius:999px; padding:3px 9px}
+  .stage{
+    position:relative; flex:1 1 auto; min-height:0; display:grid; place-items:center;
+  }
+  .stage-inner{position:relative; width:100%; max-height:100%; aspect-ratio:1438/1093;}
+  .stage-inner img{display:block; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none;}
+  .overlay{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+
+  .pin{
+    position:absolute; transform:translate(-50%,-50%);
+    width:clamp(22px,2.1vw,27px); height:clamp(22px,2.1vw,27px);
+    border-radius:50%; border:1px solid rgba(29,27,24,.22);
+    background:rgba(255,255,255,.94); color:var(--ink-soft);
+    font-family:var(--sans); font-size:clamp(9.5px,.78vw,10.5px); font-weight:600; letter-spacing:.02em;
+    display:grid; place-items:center; cursor:pointer; padding:0;
+    box-shadow:0 3px 10px -4px rgba(30,25,15,.45);
+    transition:background .25s, color .25s, border-color .25s, box-shadow .25s, transform .2s;
+    z-index:3;
+  }
+  .pin:hover{border-color:var(--accent); color:var(--accent); transform:translate(-50%,-50%) scale(1.08)}
+  .pin::after{
+    content:attr(data-name); position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%) translateY(3px);
+    background:var(--ink); color:#f7f3ec; font-size:11px; font-weight:500; letter-spacing:.02em;
+    padding:4px 9px; border-radius:6px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity .18s, transform .18s;
+  }
+  .pin:hover::after{opacity:1; transform:translateX(-50%) translateY(0)}
+  .pin.active{
+    background:var(--ink); color:#fff; border-color:var(--ink);
+    box-shadow:0 0 0 4px rgba(169,124,70,.18), 0 6px 18px -8px rgba(0,0,0,.6);
+  }
+  .pin.active::before{
+    content:""; position:absolute; inset:-6px; border-radius:50%;
+    border:1px solid rgba(169,124,70,.55); animation:ripple 2.4s ease-out infinite;
+  }
+  .pin.active::after{opacity:0}
+  @keyframes ripple{0%{transform:scale(.9);opacity:.85}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+
+  .plan-foot{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 4px 0; margin-top:6px; border-top:1px solid var(--line);
+    font-size:11px; color:var(--muted); flex-wrap:wrap;
+  }
+  .legend{display:flex; align-items:center; gap:6px}
+  .legend i{width:18px;height:9px;border-radius:2px;background:linear-gradient(90deg,rgba(169,124,70,.55),rgba(169,124,70,.05));display:block}
+
+  /* ---------- right view ---------- */
+  .viewwrap{display:flex; flex-direction:column; min-height:0; gap:clamp(10px,1.4vh,16px)}
+  .view{
+    position:relative; margin:0; flex:1 1 auto; min-height:0; border-radius:22px; overflow:hidden;
+    background:#e8e3d8; box-shadow:var(--shadow); border:1px solid var(--line);
+  }
+  .view img{display:block; width:100%; height:100%; object-fit:cover; transition:opacity .35s ease, transform 6s ease}
+  .view img.loading{opacity:0}
+  .view:hover img{transform:scale(1.015)}
+  .view-scrim{position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(to bottom, rgba(20,17,12,.16) 0%, rgba(20,17,12,0) 22%, rgba(20,17,12,0) 70%, rgba(20,17,12,.10) 100%)}
+  .view-badge{
+    position:absolute; top:14px; left:14px; display:flex; gap:6px; align-items:center;
+    background:rgba(255,255,255,.86); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-radius:999px; padding:5px 11px; font-size:10.5px; letter-spacing:.12em; color:var(--ink-soft);
+  }
+  .fs-btn{
+    position:absolute; top:12px; right:12px; display:inline-flex; align-items:center; gap:6px;
+    background:rgba(22,19,15,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    color:#fff; border:1px solid rgba(255,255,255,.22); border-radius:999px;
+    padding:6px 12px; font-family:var(--sans); font-size:11px; cursor:pointer;
+    transition:background .2s, transform .2s;
+  }
+  .fs-btn:hover{background:rgba(22,19,15,.78); transform:translateY(-1px)}
+  .fs-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .fs-cap{position:absolute; left:26px; bottom:22px; right:26px; opacity:0; pointer-events:none; transition:opacity .3s; color:#fff}
+  .fs-cap b{font-family:var(--serif); font-size:26px; font-weight:400; letter-spacing:.02em}
+  .fs-cap span{display:block; font-size:12px; letter-spacing:.16em; text-transform:uppercase; opacity:.7; margin-top:4px}
+
+  .info{padding:0 clamp(2px,.4vw,6px); flex:none}
+  .info-top{display:flex; align-items:flex-start; gap:14px}
+  .idx{
+    font-family:var(--serif); font-size:clamp(30px,3.1vw,42px); line-height:.9; color:var(--accent);
+    font-variant-numeric:lining-nums; letter-spacing:-.01em; min-width:2ch;
+  }
+  .info h2{margin:0; font-size:clamp(17px,1.7vw,22px); font-weight:650; letter-spacing:-.01em; line-height:1.25}
+  .info .en{margin:4px 0 0; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted)}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 0}
+  .chip{
+    font-size:11.5px; color:var(--ink-soft); background:var(--accent-soft);
+    border-radius:999px; padding:4px 10px; letter-spacing:.01em; white-space:nowrap;
+  }
+  .chip.plain{background:rgba(29,27,24,.055)}
+  .desc{margin:12px 0 0; font-size:clamp(12.5px,1.06vw,13.6px); line-height:1.62; color:var(--ink-soft); max-width:52ch}
+  .desc b{color:var(--ink); font-weight:600}
+
+  /* ---------- timeline ---------- */
+  .timeline{
+    display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:2px;
+    border-top:1px solid var(--line-strong); padding-top:10px;
+  }
+  .tl{
+    position:relative; background:none; border:0; cursor:pointer; text-align:left;
+    padding:8px 6px 6px; font-family:var(--sans); color:var(--muted);
+    display:flex; flex-direction:column; gap:3px; border-radius:8px;
+    transition:color .2s, background .2s;
+  }
+  .tl:hover{color:var(--ink-soft); background:rgba(29,27,24,.035)}
+  .tl .n{font-size:10px; letter-spacing:.14em; font-variant-numeric:tabular-nums}
+  .tl .t{font-size:clamp(11px,1vw,12.5px); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tl::before{
+    content:""; position:absolute; top:-11px; left:0; right:0; height:2px; background:transparent; border-radius:2px;
+    transition:background .25s;
+  }
+  .tl.active{color:var(--ink)}
+  .tl.active .n{color:var(--accent)}
+  .tl.active::before{background:var(--accent)}
+  .tl.active .t{font-weight:650}
+
+  .footnote{
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    font-size:10.5px; color:var(--muted); letter-spacing:.015em; padding:6px 2px 0;
+  }
+
+  /* ---------- fullscreen ---------- */
+  .view:fullscreen, .view.fs-fallback{
+    border-radius:0; border:0; background:#0b0a09; box-shadow:none; display:grid; place-items:center;
+  }
+  .view:fullscreen img, .view.fs-fallback img{width:100%; height:100%; object-fit:contain; transform:none}
+  .view:fullscreen .fs-cap, .view.fs-fallback .fs-cap{opacity:1}
+  .view:fullscreen .fs-btn{position:fixed; top:18px; right:18px; z-index:5}
+  .view.fs-fallback{position:fixed; inset:0; z-index:99}
+  .view:fullscreen .view-badge{position:fixed; top:18px; left:18px; z-index:5}
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px){
+    body{overflow:auto}
+    .app{height:auto; min-height:100dvh; grid-template-rows:auto auto auto auto}
+    main{grid-template-columns:minmax(0,1fr); gap:14px}
+    .plan{min-height:0}
+    .stage{min-height:auto}
+    .stage-inner{max-height:46vh}
+    .view{flex:none; aspect-ratio:4/3}
+    .head-note{width:100%; justify-content:flex-start}
+    .timeline{display:flex; overflow-x:auto; gap:4px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; padding-bottom:2px}
+    .tl{flex:0 0 auto; min-width:74px; scroll-snap-align:start}
+    .footnote{display:none}
+    .info .desc{max-width:none}
+  }
+  @media (max-width: 960px){
+    .pin{width:20px;height:20px;font-size:9px;border-width:1px}
+    .pin.active{box-shadow:0 0 0 3px rgba(169,124,70,.18), 0 5px 14px -6px rgba(0,0,0,.6)}
+  }
+  @media (max-width: 520px){
+    .app{padding:12px}
+    .plan{border-radius:16px; padding:12px}
+    .view{border-radius:16px; aspect-ratio:5/4}
+    .idx{font-size:28px}
+    .chips{margin-top:10px}
+    .desc{margin-top:10px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .app{height:100dvh; padding:8px 12px; gap:8px; grid-template-rows:auto minmax(0,1fr) auto}
+    header{display:none}
+    main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:10px}
+    .plan{padding:8px; border-radius:14px}
+    .plan-head,.plan-foot{display:none}
+    .stage-inner{max-height:100%}
+    .pin{width:17px;height:17px;font-size:8.5px}
+    .view{border-radius:14px}
+    .info{display:none}
+    .fs-cap{opacity:1}
+    .view-scrim{background:linear-gradient(to bottom, rgba(20,17,12,.22) 0%, rgba(20,17,12,0) 26%, rgba(20,17,12,.05) 55%, rgba(20,17,12,.55) 100%)}
+    .fs-cap{left:16px;bottom:12px}
+    .fs-cap b{font-size:17px}
+    .fs-cap span{font-size:10px;margin-top:2px}
+    .timeline{padding-top:6px}
+    .tl{padding:2px 4px}
+    .tl .t{font-size:11px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="mark"><span>A</span></div>
+      <div>
+        <h1>디에이치 아델스타</h1>
+        <p class="sub-line">59A 타입 · 전용 59.93㎡ · 4Bay 판상형</p>
+      </div>
+    </div>
+    <div class="head-note">
+      <span class="keys"><kbd>←</kbd><kbd>→</kbd> 방 이동</span>
+      <span class="dot"></span>
+      <span class="keys"><kbd>F</kbd> 전체화면</span>
+      <span class="dot"></span>
+      <span>남동향 중층 기준 예상 조망 반영</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="plan" aria-label=" 평면도">
+      <div class="plan-head">
+        <span class="eyebrow">Floor plan</span>
+        <span class="plan-type">59A</span>
+      </div>
+      <div class="stage">
+        <div class="stage-inner" id="stageInner">
+          <img id="planImg" src="./assets/floorplan.png" alt="디에이치 아델스타 59A 평면도">
+          <svg class="overlay" id="coneSvg" viewBox="0 0 1438 1093" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="coneGrad" gradientUnits="userSpaceOnUse" cx="700" cy="600" r="220">
+                <stop offset="0%" stop-color="#a97c46" stop-opacity=".5"/>
+                <stop offset="55%" stop-color="#a97c46" stop-opacity=".24"/>
+                <stop offset="100%" stop-color="#a97c46" stop-opacity=".07"/>
+              </radialGradient>
+            </defs>
+            <g id="coneG"></g>
+          </svg>
+          <div id="pins"></div>
+        </div>
+      </div>
+      <div class="plan-foot">
+        <span class="legend"><i></i>현재 보는 방향</span>
+        <span>핀을 눌러 공간 이동</span>
+      </div>
+    </section>
+
+    <section class="viewwrap">
+      <figure class="view" id="view">
+        <img id="viewImg" src="./assets/room-01.jpg" alt="">
+        <div class="view-scrim"></div>
+        <div class="view-badge"><span id="badgeType">59A</span><span class="dot"></span><span id="badgeRoom">현관</span></div>
+        <button class="fs-btn" id="fsBtn" type="button" aria-label="전체화면으로 보기">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg>
+          <span>전체화면</span>
+        </button>
+        <div class="fs-cap"><b id="fsName">현관</b><span id="fsMeta">ENTRY</span></div>
+      </figure>
+      <div class="info">
+        <div class="info-top">
+          <div class="idx" id="infoIdx">01</div>
+          <div>
+            <h2 id="infoName">현관</h2>
+            <p class="en" id="infoEn">Entry</p>
+          </div>
+        </div>
+        <div class="chips" id="infoChips"></div>
+        <p class="desc" id="infoDesc"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="timeline" id="timeline" aria-label="공간 이동"></nav>
+  <div class="footnote">
+    <span>이미지와 평면도는 59A 타입 기준이며, 창밖 조망은 중층 세대의 예상 풍경을 반영한 연출입니다.</span><span>← → 이동 · F 전체화면 · ESC 닫기</span>
+  </div>
+</div>
+
+<script>
+const ROOMS = [
+  {
+    id:'01', name:'현관', en:'Entry', x:465, y:405, angle:58, len:172, spread:46,
+    chips:['중문 · 붙박이 신발장','복도로 이어지는 진입축'],
+    desc:'문을 열면 우드 수납과 간접조명이 먼저 반깁니다. 중문 너머로 복도가 길게 트여, 들어서는 순간 집의 깊이가 보이는 구조입니다.'
+  },
+  {
+    id:'02', name:'복도 · 맞통풍 축', en:'Central Axis', x:630, y:550, angle:-2, len:190, spread:36,
+    chips:['4Bay 판상형','남북 맞통풍'],
+    desc:'현관에서 복도를 따라 걸으면 거실과 주방·식당이 한 직선 위에 겹칩니다. 남향 거실창과 북향 주방창이 마주 보는 배치라 창만 열어도 바람이 관통합니다.'
+  },
+  {
+    id:'03', name:'침실 3', en:'Bedroom 3', x:390, y:690, angle:90, len:180, spread:42, view:'남향 · 단지 조경·수경',
+    chips:['2.7 × 3.4m','남향 창'],
+    desc:'남향 창 아래 책상, 옆으로 침대를 둔 아이방 겸 서재. 창밖으로 단지 조경과 수경이 내려다보여 낮 시간 빛이 방 안까지 길게 들어옵니다.'
+  },
+  {
+    id:'04', name:'침실 2', en:'Bedroom 2', x:600, y:690, angle:90, len:180, spread:42, view:'남향 · 조경수·공원 녹지',
+    chips:['2.7 × 3.4m','남향 창'],
+    desc:'붙박이 옷장과 낮은 침대, 놀이 공간까지 한 번에 담기는 둘째 방. 창을 등지지 않게 가구를 둬 아이가 앉은 자리에서도 바깥이 보입니다.'
+  },
+  {
+    id:'05', name:'주방 · 식당', en:'Kitchen & Dining', x:830, y:455, angle:-90, len:212, spread:46, view:'북향 · 소공원 녹지·도심',
+    chips:['3.3 × 4.0m','북향 창'],
+    desc:'아일랜드와 원목 식탁이 이어지는 ㄷ자 주방. 개수대 창 너머로 소공원 녹지가 트여 있어 설거지하는 동안에도 시선이 답답하지 않습니다. 옆으로 보조주방이 연결됩니다.'
+  },
+  {
+    id:'06', name:'거실', en:'Living Room', x:845, y:620, angle:90, len:240, spread:52, view:'남향 · 수경·조경·공원',
+    chips:['3.6 × 4.5m','남향 통창'],
+    desc:'우물천장 간접조명과 남향 통창이 만드는 메인 공간. 창을 등지고 앉아도 조경과 하늘이 배경이 되고, 저녁에는 조명만 켜도 방이 둥글게 밝아집니다.'
+  },
+  {
+    id:'07', name:'안방', en:'Master Bedroom', x:1155, y:610, angle:92, len:235, spread:46, view:'남향 발코니 · 수경·조경',
+    chips:['침실 1 · 3.3 × 3.3m','남향 발코니'],
+    desc:'원목 헤드월에 낮은 침대를 둔 안방. 발코니 창으로 진경산수원의 물과 소나무가 보이고, 옆으로 드레스룸과 욕실이 이어집니다.'
+  },
+  {
+    id:'08', name:'드레스룸', en:'Dressing Room', x:1150, y:372, angle:-90, len:92, spread:58, view:'북서 · 소공원 녹지',
+    chips:['1.7 × 1.4m','환기창'],
+    desc:'시스템 행거와 서랍, 유리 중문으로 정돈되는 1.7m 폭 드레스룸. 환기창과 라인 조명이 있어 옷장 냄새와 습기가 덜 남습니다.'
+  }
+];
+
+const $ = s => document.querySelector(s);
+const pinsEl = $('#pins'), timelineEl = $('#timeline'), coneG = $('#coneG'), coneGrad = $('#coneGrad');
+const viewImg = $('#viewImg'), view = $('#view');
+let current = 0;
+
+/* pins */
+ROOMS.forEach((r,i)=>{
+  const b = document.createElement('button');
+  b.type='button'; b.className='pin'; b.dataset.index=i; b.dataset.name=r.name;
+  b.style.left = (r.x/1438*100)+'%';
+  b.style.top  = (r.y/1093*100)+'%';
+  b.textContent = r.id;
+  b.setAttribute('aria-label', r.id+' '+r.name);
+  b.addEventListener('click', ()=> select(i));
+  pinsEl.appendChild(b);
+});
+
+/* timeline */
+ROOMS.forEach((r,i)=>{
+  const b = document.createElement('button');
+  b.type='button'; b.className='tl'; b.dataset.index=i;
+  b.innerHTML = '<span class="n">'+r.id+'</span><span class="t">'+r.name+'</span>';
+  b.addEventListener('click', ()=> select(i));
+  timelineEl.appendChild(b);
+});
+
+function drawCone(r){
+  const rad = d => d*Math.PI/180;
+  const a1 = rad(r.angle - r.spread/2), a2 = rad(r.angle + r.spread/2);
+  const p1 = [r.x + r.len*Math.cos(a1), r.y + r.len*Math.sin(a1)];
+  const p2 = [r.x + r.len*Math.cos(a2), r.y + r.len*Math.sin(a2)];
+  coneGrad.setAttribute('cx', r.x); coneGrad.setAttribute('cy', r.y); coneGrad.setAttribute('r', r.len);
+  coneG.innerHTML =
+    '<path d="M '+r.x+' '+r.y+' L '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+
+    ' A '+r.len+' '+r.len+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' Z" fill="url(#coneGrad)"/>'+
+    '<path d="M '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A '+r.len+' '+r.len+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+
+    '" fill="none" stroke="#a97c46" stroke-opacity=".5" stroke-width="1.4" stroke-dasharray="5 5"/>';
+  coneG.style.opacity = 0;
+  requestAnimationFrame(()=>{ coneG.style.transition='opacity .45s ease'; coneG.style.opacity = 1; });
+}
+
+function select(i, opts={}){
+  current = (i + ROOMS.length) % ROOMS.length;
+  const r = ROOMS[current];
+
+  document.querySelectorAll('.pin').forEach((p,k)=> p.classList.toggle('active', k===current));
+  document.querySelectorAll('.tl').forEach((t,k)=> t.classList.toggle('active', k===current));
+
+  const tl = document.querySelectorAll('.tl')[current];
+  if (tl && tl.scrollIntoView && window.innerWidth <= 960){
+    tl.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+  }
+
+  // photo
+  viewImg.classList.add('loading');
+  const next = new Image();
+  next.onload = ()=>{ viewImg.src = './assets/room-'+r.id+'.jpg'; viewImg.classList.remove('loading'); };
+  next.src = './assets/room-'+r.id+'.jpg';
+  viewImg.alt = r.name + ' 인테리어';
+
+  // text
+  $('#infoIdx').textContent = r.id;
+  $('#infoName').textContent = r.name;
+  $('#infoEn').textContent = r.en;
+  $('#badgeRoom').textContent = r.name;
+  $('#fsName').textContent = r.id + ' ' + r.name;
+  $('#fsMeta').textContent = r.en;
+
+  const chips = $('#infoChips');
+  chips.innerHTML = '';
+  r.chips.forEach((c, k)=>{
+    const s = document.createElement('span');
+    s.className = 'chip' + (k===0 ? '' : ' plain');
+    s.textContent = c; chips.appendChild(s);
+  });
+  if (r.view){
+    const s = document.createElement('span');
+    s.className = 'chip plain'; s.textContent = '창밖 · ' + r.view;
+    chips.appendChild(s);
+  }
+  $('#infoDesc').innerHTML = r.desc;
+
+  drawCone(r);
+  if (!opts.silent){ try{ history.replaceState(null,'','#'+r.id); }catch(e){} }
+}
+
+/* fullscreen */
+function toggleFs(){
+  if (document.fullscreenElement || view.classList.contains('fs-fallback')){
+    if (document.fullscreenElement) document.exitFullscreen();
+    view.classList.remove('fs-fallback');
+  } else if (view.requestFullscreen){
+    view.requestFullscreen().catch(()=> view.classList.add('fs-fallback'));
+  } else {
+    view.classList.add('fs-fallback');
+  }
+}
+$('#fsBtn').addEventListener('click', e=>{ e.stopPropagation(); toggleFs(); });
+view.addEventListener('dblclick', toggleFs);
+document.addEventListener('fullscreenchange', ()=>{
+  if (!document.fullscreenElement) view.classList.remove('fs-fallback');
+});
+
+/* keyboard */
+document.addEventListener('keydown', e=>{
+  if (e.key === 'ArrowRight'){ e.preventDefault(); select(current+1); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); select(current-1); }
+  else if (e.key === 'f' || e.key === 'F'){ e.preventDefault(); toggleFs(); }
+  else if (e.key === 'Escape'){ view.classList.remove('fs-fallback'); }
+  else if (/^[1-8]$/.test(e.key)){ select(Number(e.key)-1); }
+});
+
+/* swipe */
+let tx = null;
+view.addEventListener('touchstart', e=>{ tx = e.changedTouches[0].clientX; }, {passive:true});
+view.addEventListener('touchend', e=>{
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 45) select(current + (dx < 0 ? 1 : -1));
+}, {passive:true});
+
+/* preload */
+ROOMS.forEach(r=>{ const im = new Image(); im.src = './assets/room-'+r.id+'.jpg'; });
+
+/* start */
+const fromHash = ROOMS.findIndex(r=> '#'+r.id === location.hash);
+select(fromHash >= 0 ? fromHash : 0, {silent:true});
+</script>
+</body>
+</html>
