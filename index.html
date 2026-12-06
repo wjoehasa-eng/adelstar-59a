@@ -498,6 +498,11 @@ ROOMS.forEach(r=>{ const im = new Image(); im.src = './assets/room-'+r.id+'.jpg'
 /* start */
 const fromHash = ROOMS.findIndex(r=> '#'+r.id === location.hash);
 select(fromHash >= 0 ? fromHash : 0, {silent:true});
+
+/* 홈 화면 설치·오프라인 보기를 위한 서비스 워커 */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
 </script>
 </body>
 </html>
