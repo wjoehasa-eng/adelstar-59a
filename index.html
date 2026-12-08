@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>디에이치 아델스타 59A 평면도 뷰어</title>
-<meta name="description" content="디에이치 아델스타 59A 타입 인터랙티브 평면도 뷰어">
+<title>디에이치 아델스타 101동 601호 (59A) 실측 조망 뷰어</title>
+<meta name="description" content="경기도 과천시 주암동 63-9 디에이치 아델스타 101동 601호(6층·59A) 실제 지리·방위각 기반 거실 및 세대 조망 시뮬레이터">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5f2ec">
 <link rel="icon" href="icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,13 +15,14 @@
     --paper:#f5f2ec;
     --card:#ffffff;
     --ink:#1d1b18;
-    --ink-soft:#514c45;
-    --muted:#8a8378;
-    --line:rgba(29,27,24,.09);
-    --line-strong:rgba(29,27,24,.16);
+    --ink-soft:#4d4841;
+    --muted:#857e73;
+    --line:rgba(29,27,24,.10);
+    --line-strong:rgba(29,27,24,.18);
     --accent:#a97c46;
+    --accent-dark:#7f5a2d;
     --accent-soft:rgba(169,124,70,.12);
-    --shadow:0 28px 70px -46px rgba(40,32,20,.55), 0 2px 6px -2px rgba(40,32,20,.10);
+    --shadow:0 24px 60px -40px rgba(40,32,20,.5), 0 2px 6px -2px rgba(40,32,20,.10);
     --sans:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI","Malgun Gothic",sans-serif;
     --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
   }
@@ -35,217 +38,254 @@
   .app{
     height:100dvh; display:grid;
     grid-template-rows:auto minmax(0,1fr) auto;
-    gap:clamp(10px,1.6vh,20px);
-    padding:clamp(14px,2.2vw,30px) clamp(14px,2.6vw,38px) clamp(10px,1.6vh,20px);
+    gap:clamp(8px,1.3vh,16px);
+    padding:clamp(12px,1.8vw,24px) clamp(14px,2.2vw,32px) clamp(10px,1.3vh,16px);
   }
 
   /* ---------- header ---------- */
-  header{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  header{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap}
   .brand{display:flex; align-items:center; gap:12px}
-  .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+  .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
   .mark span{font-family:var(--serif);font-size:15px;color:#e2c69f;line-height:1}
-  h1{font-size:clamp(15px,1.35vw,18px); font-weight:650; letter-spacing:.01em; margin:0; line-height:1.2}
-  .sub-line{margin:3px 0 0; font-size:11.5px; color:var(--muted); letter-spacing:.05em}
-  .head-note{display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted); letter-spacing:.02em}
-  .keys{display:flex; align-items:center; gap:6px}
+  h1{font-size:clamp(15px,1.35vw,18px); font-weight:700; letter-spacing:-.01em; margin:0; line-height:1.2}
+  .unit-pill{
+    display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px;
+    background:var(--accent); color:#fff; font-size:11px; font-weight:600; vertical-align:middle;
+  }
+  .sub-line{margin:3px 0 0; font-size:11.5px; color:var(--muted); letter-spacing:.01em}
+  .head-note{display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted); flex-wrap:wrap}
+  .keys{display:flex; align-items:center; gap:5px}
   kbd{
     font-family:var(--sans); font-size:10.5px; color:var(--ink-soft);
     border:1px solid var(--line-strong); border-bottom-width:2px; border-radius:5px;
-    padding:2px 6px; background:#fff; letter-spacing:0;
+    padding:1px 6px; background:#fff;
   }
   .dot{width:3px;height:3px;border-radius:50%;background:var(--line-strong)}
 
   /* ---------- main ---------- */
   main{
-    display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
-    gap:clamp(14px,1.8vw,28px); min-height:0;
+    display:grid; grid-template-columns:minmax(0,0.92fr) minmax(0,1.28fr);
+    gap:clamp(12px,1.6vw,22px); min-height:0;
   }
 
+  /* ---------- left floorplan ---------- */
   .plan{
-    background:var(--card); border:1px solid var(--line); border-radius:22px;
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
     box-shadow:var(--shadow); display:flex; flex-direction:column;
-    padding:clamp(12px,1.6vw,22px); min-height:0; position:relative; overflow:hidden;
+    padding:clamp(12px,1.4vw,18px); min-height:0; position:relative; overflow:hidden;
   }
-  .plan-head{display:flex; align-items:center; justify-content:space-between; padding:0 4px 10px}
-  .eyebrow{font-size:10px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase}
-  .plan-type{font-size:11px; color:var(--ink-soft); letter-spacing:.08em; border:1px solid var(--line-strong); border-radius:999px; padding:3px 9px}
-  .stage{
-    position:relative; flex:1 1 auto; min-height:0; display:grid; place-items:center;
+  .plan-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 2px 8px}
+  .eyebrow{font-size:10px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase; font-weight:600}
+  .plan-badges{display:flex; align-items:center; gap:6px}
+  .plan-type{font-size:11px; color:var(--ink-soft); border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px}
+  .compass-mini{
+    display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--accent-dark);
+    background:var(--accent-soft); border-radius:999px; padding:2px 9px; font-weight:600;
   }
+  .compass-arrow{display:inline-block; transition:transform .25s ease; font-style:normal}
+
+  .stage{position:relative; flex:1 1 auto; min-height:0; display:grid; place-items:center;}
   .stage-inner{position:relative; width:100%; max-height:100%; aspect-ratio:1438/1093;}
-  .stage-inner img{display:block; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none;}
-  .overlay{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+  .stage-inner img, .stage-inner svg.plan-fallback{
+    display:block; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none;
+  }
+  .stage-inner svg.plan-fallback{display:none}
+  .stage-inner.use-fallback img{display:none}
+  .stage-inner.use-fallback svg.plan-fallback{display:block}
+  .overlay{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:2}
 
   .pin{
     position:absolute; transform:translate(-50%,-50%);
-    width:clamp(22px,2.1vw,27px); height:clamp(22px,2.1vw,27px);
-    border-radius:50%; border:1px solid rgba(29,27,24,.22);
-    background:rgba(255,255,255,.94); color:var(--ink-soft);
-    font-family:var(--sans); font-size:clamp(9.5px,.78vw,10.5px); font-weight:600; letter-spacing:.02em;
+    width:clamp(22px,2vw,27px); height:clamp(22px,2vw,27px);
+    border-radius:50%; border:1px solid rgba(29,27,24,.25);
+    background:rgba(255,255,255,.95); color:var(--ink-soft);
+    font-family:var(--sans); font-size:clamp(9.5px,.78vw,10.5px); font-weight:700;
     display:grid; place-items:center; cursor:pointer; padding:0;
     box-shadow:0 3px 10px -4px rgba(30,25,15,.45);
-    transition:background .25s, color .25s, border-color .25s, box-shadow .25s, transform .2s;
+    transition:background .2s, color .2s, border-color .2s, transform .2s;
     z-index:3;
   }
   .pin:hover{border-color:var(--accent); color:var(--accent); transform:translate(-50%,-50%) scale(1.08)}
   .pin::after{
-    content:attr(data-name); position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%) translateY(3px);
-    background:var(--ink); color:#f7f3ec; font-size:11px; font-weight:500; letter-spacing:.02em;
-    padding:4px 9px; border-radius:6px; white-space:nowrap; opacity:0; pointer-events:none;
-    transition:opacity .18s, transform .18s;
+    content:attr(data-name); position:absolute; bottom:calc(100% + 7px); left:50%; transform:translateX(-50%) translateY(3px);
+    background:var(--ink); color:#f7f3ec; font-size:11px; font-weight:500;
+    padding:4px 8px; border-radius:6px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity .15s, transform .15s;
   }
   .pin:hover::after{opacity:1; transform:translateX(-50%) translateY(0)}
   .pin.active{
     background:var(--ink); color:#fff; border-color:var(--ink);
-    box-shadow:0 0 0 4px rgba(169,124,70,.18), 0 6px 18px -8px rgba(0,0,0,.6);
-  }
-  .pin.active::before{
-    content:""; position:absolute; inset:-6px; border-radius:50%;
-    border:1px solid rgba(169,124,70,.55); animation:ripple 2.4s ease-out infinite;
+    box-shadow:0 0 0 4px rgba(169,124,70,.22), 0 6px 18px -8px rgba(0,0,0,.6);
   }
   .pin.active::after{opacity:0}
-  @keyframes ripple{0%{transform:scale(.9);opacity:.85}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
 
   .plan-foot{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:12px 4px 0; margin-top:6px; border-top:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 2px 0; margin-top:6px; border-top:1px solid var(--line);
     font-size:11px; color:var(--muted); flex-wrap:wrap;
   }
   .legend{display:flex; align-items:center; gap:6px}
   .legend i{width:18px;height:9px;border-radius:2px;background:linear-gradient(90deg,rgba(169,124,70,.55),rgba(169,124,70,.05));display:block}
 
-  /* ---------- right view ---------- */
-  .viewwrap{display:flex; flex-direction:column; min-height:0; gap:clamp(10px,1.4vh,16px)}
+  /* ---------- right view & simulator ---------- */
+  .viewwrap{display:flex; flex-direction:column; min-height:0; gap:10px}
   .view{
-    position:relative; margin:0; flex:1 1 auto; min-height:0; border-radius:22px; overflow:hidden;
-    background:#e8e3d8; box-shadow:var(--shadow); border:1px solid var(--line);
+    position:relative; margin:0; flex:1 1 auto; min-height:280px; border-radius:20px; overflow:hidden;
+    background:#171c24; box-shadow:var(--shadow); border:1px solid var(--line);
+    user-select:none; touch-action:pan-y;
   }
-  .view img{display:block; width:100%; height:100%; object-fit:cover; transition:opacity .35s ease, transform 6s ease}
-  .view img.loading{opacity:0}
-  .view:hover img{transform:scale(1.015)}
-  .view-scrim{position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(to bottom, rgba(20,17,12,.16) 0%, rgba(20,17,12,0) 22%, rgba(20,17,12,0) 70%, rgba(20,17,12,.10) 100%)}
-  .view-badge{
-    position:absolute; top:14px; left:14px; display:flex; gap:6px; align-items:center;
-    background:rgba(255,255,255,.86); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-    border-radius:999px; padding:5px 11px; font-size:10.5px; letter-spacing:.12em; color:var(--ink-soft);
+  .view canvas#simCanvas{
+    display:block; width:100%; height:100%; cursor:grab;
   }
-  .fs-btn{
-    position:absolute; top:12px; right:12px; display:inline-flex; align-items:center; gap:6px;
-    background:rgba(22,19,15,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-    color:#fff; border:1px solid rgba(255,255,255,.22); border-radius:999px;
-    padding:6px 12px; font-family:var(--sans); font-size:11px; cursor:pointer;
-    transition:background .2s, transform .2s;
+  .view canvas#simCanvas:active{cursor:grabbing}
+  .view img#viewImg{
+    display:none; width:100%; height:100%; object-fit:cover;
   }
-  .fs-btn:hover{background:rgba(22,19,15,.78); transform:translateY(-1px)}
-  .fs-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.7}
-  .fs-cap{position:absolute; left:26px; bottom:22px; right:26px; opacity:0; pointer-events:none; transition:opacity .3s; color:#fff}
-  .fs-cap b{font-family:var(--serif); font-size:26px; font-weight:400; letter-spacing:.02em}
-  .fs-cap span{display:block; font-size:12px; letter-spacing:.16em; text-transform:uppercase; opacity:.7; margin-top:4px}
+  .view.photo-mode canvas#simCanvas{display:none}
+  .view.photo-mode img#viewImg{display:block}
+  .view.photo-mode .sim-hud{display:none}
 
-  .info{padding:0 clamp(2px,.4vw,6px); flex:none}
-  .info-top{display:flex; align-items:flex-start; gap:14px}
-  .idx{
-    font-family:var(--serif); font-size:clamp(30px,3.1vw,42px); line-height:.9; color:var(--accent);
-    font-variant-numeric:lining-nums; letter-spacing:-.01em; min-width:2ch;
+  .photo-empty{
+    display:none; position:absolute; inset:0; place-items:center; text-align:center;
+    padding:24px; color:rgba(255,255,255,.82); font-size:13px; line-height:1.6;
   }
-  .info h2{margin:0; font-size:clamp(17px,1.7vw,22px); font-weight:650; letter-spacing:-.01em; line-height:1.25}
-  .info .en{margin:4px 0 0; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted)}
-  .chips{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 0}
+  .view.photo-mode.photo-missing img#viewImg{display:none}
+  .view.photo-mode.photo-missing .photo-empty{display:grid}
+
+  .view-top-bar{
+    position:absolute; top:12px; left:12px; right:12px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; z-index:4;
+    pointer-events:none;
+  }
+  .view-top-bar > *{pointer-events:auto}
+  .view-badge{
+    display:flex; gap:6px; align-items:center;
+    background:rgba(18,20,24,.72); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:999px; padding:5px 11px; font-size:11px; color:#f4efe6;
+  }
+  .view-actions{display:flex; gap:6px; align-items:center}
+  .pill-btn{
+    display:inline-flex; align-items:center; gap:5px;
+    background:rgba(18,20,24,.72); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    color:#f4efe6; border:1px solid rgba(255,255,255,.18); border-radius:999px;
+    padding:5px 11px; font-family:var(--sans); font-size:11px; font-weight:500; cursor:pointer;
+    transition:background .18s, border-color .18s;
+  }
+  .pill-btn:hover{background:rgba(18,20,24,.92); border-color:rgba(255,255,255,.35)}
+  .pill-btn.active{background:var(--accent); border-color:var(--accent); color:#fff}
+
+  /* Simulator HUD overlay */
+  .sim-hud{pointer-events:none; position:absolute; inset:0; z-index:3}
+  .drag-hint{
+    position:absolute; bottom:12px; left:12px;
+    background:rgba(18,20,24,.66); backdrop-filter:blur(8px);
+    color:rgba(255,255,255,.88); font-size:10.5px; padding:5px 10px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .radar-box{
+    position:absolute; bottom:12px; right:12px; width:112px; height:112px;
+    border-radius:50%; background:rgba(16,19,24,.76); backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.22); pointer-events:auto;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  .radar-box canvas{display:block; width:100%; height:100%}
+
+  /* Calibration bar */
+  .calib{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:10px 14px; display:flex; flex-direction:column; gap:8px; flex:none;
+  }
+  .calib-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .calib-title{font-size:11.5px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:6px}
+  .calib-title .tag{font-size:10px; font-weight:600; color:var(--accent-dark); background:var(--accent-soft); padding:2px 7px; border-radius:999px}
+  .presets{display:flex; gap:4px; flex-wrap:wrap}
+  .preset-btn{
+    border:1px solid var(--line-strong); background:#faf8f4; color:var(--ink-soft);
+    border-radius:999px; padding:3px 9px; font-size:10.5px; font-family:var(--sans); cursor:pointer;
+    transition:all .15s;
+  }
+  .preset-btn:hover{border-color:var(--accent); color:var(--accent-dark)}
+  .preset-btn.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+
+  .calib-grid{
+    display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; align-items:center;
+  }
+  .ctrl{display:flex; flex-direction:column; gap:3px}
+  .ctrl label{display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft)}
+  .ctrl label b{color:var(--ink); font-variant-numeric:tabular-nums}
+  .ctrl input[type=range]{width:100%; accent-color:var(--accent); margin:0; cursor:pointer}
+
+  /* Info card */
+  .info{padding:2px 4px 0; flex:none}
+  .info-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .info-title{display:flex; align-items:baseline; gap:10px}
+  .idx{font-family:var(--serif); font-size:28px; line-height:.9; color:var(--accent)}
+  .info h2{margin:0; font-size:clamp(16px,1.4vw,19px); font-weight:700}
+  .info .en{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
+  .chips{display:flex; gap:5px; flex-wrap:wrap}
   .chip{
-    font-size:11.5px; color:var(--ink-soft); background:var(--accent-soft);
-    border-radius:999px; padding:4px 10px; letter-spacing:.01em; white-space:nowrap;
+    font-size:11px; color:var(--ink-soft); background:var(--accent-soft);
+    border-radius:999px; padding:3px 9px; white-space:nowrap;
   }
-  .chip.plain{background:rgba(29,27,24,.055)}
-  .desc{margin:12px 0 0; font-size:clamp(12.5px,1.06vw,13.6px); line-height:1.62; color:var(--ink-soft); max-width:52ch}
-  .desc b{color:var(--ink); font-weight:600}
+  .chip.plain{background:rgba(29,27,24,.06)}
+  .desc{margin:7px 0 0; font-size:12.5px; line-height:1.58; color:var(--ink-soft)}
+  .desc b{color:var(--ink)}
 
   /* ---------- timeline ---------- */
   .timeline{
     display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:2px;
-    border-top:1px solid var(--line-strong); padding-top:10px;
+    border-top:1px solid var(--line-strong); padding-top:8px;
   }
   .tl{
     position:relative; background:none; border:0; cursor:pointer; text-align:left;
-    padding:8px 6px 6px; font-family:var(--sans); color:var(--muted);
-    display:flex; flex-direction:column; gap:3px; border-radius:8px;
+    padding:6px 6px 4px; font-family:var(--sans); color:var(--muted);
+    display:flex; flex-direction:column; gap:2px; border-radius:8px;
     transition:color .2s, background .2s;
   }
-  .tl:hover{color:var(--ink-soft); background:rgba(29,27,24,.035)}
-  .tl .n{font-size:10px; letter-spacing:.14em; font-variant-numeric:tabular-nums}
-  .tl .t{font-size:clamp(11px,1vw,12.5px); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tl:hover{color:var(--ink-soft); background:rgba(29,27,24,.04)}
+  .tl .n{font-size:10px; letter-spacing:.12em}
+  .tl .t{font-size:clamp(11px,.95vw,12px); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .tl::before{
-    content:""; position:absolute; top:-11px; left:0; right:0; height:2px; background:transparent; border-radius:2px;
-    transition:background .25s;
+    content:""; position:absolute; top:-9px; left:0; right:0; height:2px; background:transparent;
+    transition:background .2s;
   }
   .tl.active{color:var(--ink)}
   .tl.active .n{color:var(--accent)}
   .tl.active::before{background:var(--accent)}
-  .tl.active .t{font-weight:650}
+  .tl.active .t{font-weight:700}
 
   .footnote{
-    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
-    font-size:10.5px; color:var(--muted); letter-spacing:.015em; padding:6px 2px 0;
+    display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    font-size:10.5px; color:var(--muted); padding:2px 2px 0;
   }
 
-  /* ---------- fullscreen ---------- */
-  .view:fullscreen, .view.fs-fallback{
-    border-radius:0; border:0; background:#0b0a09; box-shadow:none; display:grid; place-items:center;
-  }
-  .view:fullscreen img, .view.fs-fallback img{width:100%; height:100%; object-fit:contain; transform:none}
-  .view:fullscreen .fs-cap, .view.fs-fallback .fs-cap{opacity:1}
-  .view:fullscreen .fs-btn{position:fixed; top:18px; right:18px; z-index:5}
+  /* fullscreen */
+  .view:fullscreen, .view.fs-fallback{border-radius:0; border:0; background:#0b0d12}
   .view.fs-fallback{position:fixed; inset:0; z-index:99}
-  .view:fullscreen .view-badge{position:fixed; top:18px; left:18px; z-index:5}
 
-  /* ---------- responsive ---------- */
-  @media (max-width: 960px){
+  /* responsive */
+  @media (max-width: 1080px){
     body{overflow:auto}
     .app{height:auto; min-height:100dvh; grid-template-rows:auto auto auto auto}
-    main{grid-template-columns:minmax(0,1fr); gap:14px}
-    .plan{min-height:0}
-    .stage{min-height:auto}
-    .stage-inner{max-height:46vh}
-    .view{flex:none; aspect-ratio:4/3}
-    .head-note{width:100%; justify-content:flex-start}
-    .timeline{display:flex; overflow-x:auto; gap:4px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; padding-bottom:2px}
-    .tl{flex:0 0 auto; min-width:74px; scroll-snap-align:start}
-    .footnote{display:none}
-    .info .desc{max-width:none}
+    main{grid-template-columns:minmax(0,1fr)}
+    .stage-inner{max-height:42vh}
+    .view{aspect-ratio:16/10; min-height:280px}
+    .calib-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+    .timeline{display:flex; overflow-x:auto; gap:4px; padding-bottom:4px}
+    .tl{flex:0 0 auto; min-width:82px}
   }
-  @media (max-width: 960px){
-    .pin{width:20px;height:20px;font-size:9px;border-width:1px}
-    .pin.active{box-shadow:0 0 0 3px rgba(169,124,70,.18), 0 5px 14px -6px rgba(0,0,0,.6)}
+  @media (max-width: 560px){
+    .calib-grid{grid-template-columns:1fr}
+    .radar-box{width:88px; height:88px}
+    .drag-hint{display:none}
   }
-  @media (max-width: 520px){
-    .app{padding:12px}
-    .plan{border-radius:16px; padding:12px}
-    .view{border-radius:16px; aspect-ratio:5/4}
-    .idx{font-size:28px}
-    .chips{margin-top:10px}
-    .desc{margin-top:10px}
-  }
-  @media (orientation:landscape) and (max-height:560px){
-    .app{height:100dvh; padding:8px 12px; gap:8px; grid-template-rows:auto minmax(0,1fr) auto}
-    header{display:none}
-    main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:10px}
-    .plan{padding:8px; border-radius:14px}
-    .plan-head,.plan-foot{display:none}
-    .stage-inner{max-height:100%}
-    .pin{width:17px;height:17px;font-size:8.5px}
-    .view{border-radius:14px}
-    .info{display:none}
-    .fs-cap{opacity:1}
-    .view-scrim{background:linear-gradient(to bottom, rgba(20,17,12,.22) 0%, rgba(20,17,12,0) 26%, rgba(20,17,12,.05) 55%, rgba(20,17,12,.55) 100%)}
-    .fs-cap{left:16px;bottom:12px}
-    .fs-cap b{font-size:17px}
-    .fs-cap span{font-size:10px;margin-top:2px}
-    .timeline{padding-top:6px}
-    .tl{padding:2px 4px}
-    .tl .t{font-size:11px}
-  }
-  @media (prefers-reduced-motion: reduce){
-    *{animation-duration:.01ms !important; transition-duration:.01ms !important}
+  /* 모바일: 상단 배지·버튼이 세로로 찌그러지지 않게 (101동 601호 뷰어) */
+  @media (max-width: 720px){
+    .view-top-bar{top:8px; left:8px; right:8px; flex-direction:column; align-items:stretch; gap:6px}
+    .view-badge{align-self:flex-start; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10.5px; padding:4px 10px}
+    .view-actions{flex-wrap:wrap; gap:5px; justify-content:flex-start}
+    .pill-btn{flex:0 0 auto; white-space:nowrap; font-size:10px; padding:4px 9px}
   }
 </style>
 </head>
@@ -255,34 +295,78 @@
     <div class="brand">
       <div class="mark"><span>A</span></div>
       <div>
-        <h1>디에이치 아델스타</h1>
-        <p class="sub-line">59A 타입 · 전용 59.93㎡ · 4Bay 판상형</p>
+        <h1>디에이치 아델스타 <span class="unit-pill">101동 601호 · 6층</span></h1>
+        <p class="sub-line">경기도 과천시 주암동 63-9 (장군마을길 34) · 59A 4Bay 판상형 · 101동 1호 라인 실측 지형 조망 모델</p>
       </div>
     </div>
     <div class="head-note">
-      <span class="keys"><kbd>←</kbd><kbd>→</kbd> 방 이동</span>
+      <span class="keys"><kbd>←</kbd><kbd>→</kbd> 공간 이동</span>
+      <span class="dot"></span>
+      <span class="keys"><kbd>드래그</kbd> 창밖 시선 회전</span>
       <span class="dot"></span>
       <span class="keys"><kbd>F</kbd> 전체화면</span>
-      <span class="dot"></span>
-      <span>남동향 중층 기준 예상 조망 반영</span>
     </div>
   </header>
 
   <main>
-    <section class="plan" aria-label=" 평면도">
+    <!-- LEFT: FLOOR PLAN -->
+    <section class="plan" aria-label="101동 601호 59A 평면도">
       <div class="plan-head">
-        <span class="eyebrow">Floor plan</span>
-        <span class="plan-type">59A</span>
+        <span class="eyebrow">101-601 Floor Plan</span>
+        <div class="plan-badges">
+          <span class="compass-mini" id="compassBadge"><i class="compass-arrow" id="compassArrow">▲</i> 북(N) 기준</span>
+          <span class="plan-type">59A · 4Bay</span>
+        </div>
       </div>
+
       <div class="stage">
         <div class="stage-inner" id="stageInner">
-          <img id="planImg" src="./assets/floorplan.png" alt="디에이치 아델스타 59A 평면도">
+          <!-- 기존 폴더에 ./assets/floorplan.png가 있으면 자동 표시, 없으면 내장 59A 도면 SVG 자동 표시 -->
+          <img id="planImg" src="./assets/floorplan.png" alt="디에이치 아델스타 59A 평면도" onerror="document.getElementById('stageInner').classList.add('use-fallback')">
+          <svg class="plan-fallback" viewBox="0 0 1438 1093" aria-label="59A 4Bay 판상형 구조도">
+            <rect x="0" y="0" width="1438" height="1093" fill="#fbf9f5"/>
+            <!-- 외벽 -->
+            <rect x="250" y="210" width="990" height="650" rx="10" fill="#fff" stroke="#1d1b18" stroke-width="8"/>
+            <!-- 북측 창호 표기 -->
+            <rect x="740" y="205" width="210" height="12" fill="#4f82a8"/>
+            <text x="845" y="185" text-anchor="middle" font-size="24" fill="#4f82a8" font-weight="700">북측 맞통풍 창 (장군마을3길 · 우면산 · 양재동 방면)</text>
+            <!-- 남측 4Bay 창호 표기 -->
+            <rect x="290" y="854" width="190" height="14" fill="#a97c46"/>
+            <rect x="515" y="854" width="180" height="14" fill="#a97c46"/>
+            <rect x="730" y="854" width="275" height="14" fill="#a97c46"/>
+            <rect x="1040" y="854" width="175" height="14" fill="#a97c46"/>
+            <text x="745" y="908" text-anchor="middle" font-size="26" fill="#7f5a2d" font-weight="700">전면 4Bay 주창 (거실·침실 · 단지 조경 · 앞동 · 청계산/주암지구 방면)</text>
+
+            <!-- 구획선 -->
+            <line x1="500" y1="530" x2="500" y2="860" stroke="#1d1b18" stroke-width="5"/>
+            <line x1="715" y1="530" x2="715" y2="860" stroke="#1d1b18" stroke-width="5"/>
+            <line x1="1025" y1="210" x2="1025" y2="860" stroke="#1d1b18" stroke-width="5"/>
+            <line x1="250" y1="530" x2="715" y2="530" stroke="#1d1b18" stroke-width="5"/>
+            <line x1="500" y1="210" x2="500" y2="530" stroke="#1d1b18" stroke-width="5"/>
+            <line x1="715" y1="210" x2="715" y2="490" stroke="#1d1b18" stroke-width="4" stroke-dasharray="10 8"/>
+            <line x1="1025" y1="470" x2="1240" y2="470" stroke="#1d1b18" stroke-width="5"/>
+
+            <!-- 공간 배경 틴트 -->
+            <rect x="720" y="510" width="300" height="340" fill="rgba(169,124,70,.08)"/>
+            <rect x="720" y="220" width="300" height="290" fill="rgba(79,130,168,.06)"/>
+
+            <!-- 공간 라벨 -->
+            <text x="375" y="380" text-anchor="middle" font-size="24" fill="#6b645a">공용욕실 / 현관</text>
+            <text x="610" y="360" text-anchor="middle" font-size="22" fill="#6b645a">다용도실</text>
+            <text x="375" y="740" text-anchor="middle" font-size="26" fill="#2d2a26" font-weight="600">침실 3</text>
+            <text x="608" y="740" text-anchor="middle" font-size="26" fill="#2d2a26" font-weight="600">침실 2</text>
+            <text x="870" y="365" text-anchor="middle" font-size="26" fill="#2d2a26" font-weight="600">주방 · 식당</text>
+            <text x="870" y="695" text-anchor="middle" font-size="30" fill="#7f5a2d" font-weight="700">거실 (메인 통창)</text>
+            <text x="1132" y="695" text-anchor="middle" font-size="26" fill="#2d2a26" font-weight="600">안방 (침실 1)</text>
+            <text x="1132" y="345" text-anchor="middle" font-size="22" fill="#2d2a26" font-weight="600">드레스룸 / 욕실</text>
+          </svg>
+
           <svg class="overlay" id="coneSvg" viewBox="0 0 1438 1093" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <radialGradient id="coneGrad" gradientUnits="userSpaceOnUse" cx="700" cy="600" r="220">
-                <stop offset="0%" stop-color="#a97c46" stop-opacity=".5"/>
-                <stop offset="55%" stop-color="#a97c46" stop-opacity=".24"/>
-                <stop offset="100%" stop-color="#a97c46" stop-opacity=".07"/>
+                <stop offset="0%" stop-color="#a97c46" stop-opacity=".55"/>
+                <stop offset="55%" stop-color="#a97c46" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="#a97c46" stop-opacity=".04"/>
               </radialGradient>
             </defs>
             <g id="coneG"></g>
@@ -290,214 +374,999 @@
           <div id="pins"></div>
         </div>
       </div>
+
       <div class="plan-foot">
-        <span class="legend"><i></i>현재 보는 방향</span>
-        <span>핀을 눌러 공간 이동</span>
+        <span class="legend"><i></i>현재 시선 방향 (실시간 연동)</span>
+        <span id="planBearingText">거실 기준 방위: 남동향 158°</span>
       </div>
     </section>
 
+    <!-- RIGHT: REAL-GEO VIEW SIMULATOR + CALIBRATION + INFO -->
     <section class="viewwrap">
       <figure class="view" id="view">
-        <img id="viewImg" src="./assets/room-01.jpg" alt="">
-        <div class="view-scrim"></div>
-        <div class="view-badge"><span id="badgeType">59A</span><span class="dot"></span><span id="badgeRoom">현관</span></div>
-        <button class="fs-btn" id="fsBtn" type="button" aria-label="전체화면으로 보기">
-          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg>
-          <span>전체화면</span>
-        </button>
-        <div class="fs-cap"><b id="fsName">현관</b><span id="fsMeta">ENTRY</span></div>
-      </figure>
-      <div class="info">
-        <div class="info-top">
-          <div class="idx" id="infoIdx">01</div>
+        <canvas id="simCanvas" aria-label="101동 601호 창밖 실측 지형 조망 시뮬레이션"></canvas>
+        <img id="viewImg" src="" alt="인테리어 참고 이미지">
+        <div class="photo-empty">
           <div>
-            <h2 id="infoName">현관</h2>
-            <p class="en" id="infoEn">Entry</p>
+            <b>./assets/room-XX.jpg 인테리어 이미지가 현재 폴더에 없습니다.</b><br>
+            기존 뷰어 폴더(assets 폴더가 있는 위치)에 이 HTML 파일을 함께 두면<br>
+            실측 조망과 기존 인테리어 사진을 버튼 하나로 전환해 보실 수 있습니다.
           </div>
         </div>
-        <div class="chips" id="infoChips"></div>
+
+        <div class="view-top-bar">
+          <div class="view-badge">
+            <span id="badgeUnit">101동 601호 (6F · 약 18.5m)</span>
+            <span class="dot" style="background:rgba(255,255,255,.35)"></span>
+            <span id="badgeRoom">거실</span>
+          </div>
+          <div class="view-actions">
+            <button class="pill-btn active" id="modeSimBtn" type="button">실측 조망</button>
+            <button class="pill-btn" id="modePhotoBtn" type="button" title="기존 assets 사진 보기">인테리어 사진</button>
+            <button class="pill-btn" id="labelToggleBtn" type="button">지명 표기 ON</button>
+            <button class="pill-btn" id="fsBtn" type="button">전체화면</button>
+          </div>
+        </div>
+
+        <div class="sim-hud">
+          <div class="drag-hint" id="dragHint">↔ 화면을 좌우로 드래그해 창밖 시야(±45°)를 돌려보세요</div>
+          <div class="radar-box" title="주암동 63-9 기준 360° 실제 방위 레이더">
+            <canvas id="radarCanvas" width="224" height="224"></canvas>
+          </div>
+        </div>
+      </figure>
+
+      <!-- 실측 보정 패널 -->
+      <div class="calib" aria-label="101동 601호 실측 보정 컨트롤">
+        <div class="calib-head">
+          <div class="calib-title">
+            101동 601호 실측 보정
+            <span class="tag" id="bearingSummary">거실 158° (남남동) · 6층 눈높이 18.5m</span>
+          </div>
+          <div class="presets">
+            <button type="button" class="preset-btn" data-az="145">남동 145°</button>
+            <button type="button" class="preset-btn active" data-az="158">남남동 158°</button>
+            <button type="button" class="preset-btn" data-az="180">정남 180°</button>
+            <button type="button" class="preset-btn" data-az="202">남남서 202°</button>
+            <button type="button" class="preset-btn" data-time="9">오전</button>
+            <button type="button" class="preset-btn active" data-time="13.5">낮</button>
+            <button type="button" class="preset-btn" data-time="17.3">노을</button>
+            <button type="button" class="preset-btn" data-time="21">야경</button>
+          </div>
+        </div>
+
+        <div class="calib-grid">
+          <div class="ctrl">
+            <label><span>거실 기준 방위각</span><b id="valAz">158° (남남동)</b></label>
+            <input type="range" id="rngAz" min="120" max="240" step="1" value="158">
+          </div>
+          <div class="ctrl">
+            <label><span>앞동 이격거리</span><b id="valDist">52m</b></label>
+            <input type="range" id="rngDist" min="25" max="110" step="1" value="52">
+          </div>
+          <div class="ctrl">
+            <label><span>앞동 좌우 위치 (통경축)</span><b id="valOffset">우측 +24° (시야 개방)</b></label>
+            <input type="range" id="rngOffset" min="-42" max="42" step="1" value="24">
+          </div>
+          <div class="ctrl">
+            <label><span>6층 눈높이(단차 포함)</span><b id="valEye">18.5m</b></label>
+            <input type="range" id="rngEye" min="14" max="26" step="0.5" value="18.5">
+          </div>
+        </div>
+      </div>
+
+      <!-- 공간 상세 정보 -->
+      <div class="info">
+        <div class="info-top">
+          <div class="info-title">
+            <span class="idx" id="infoIdx">06</span>
+            <h2><span id="infoName">거실</span> <span class="en" id="infoEn">Living Room</span></h2>
+          </div>
+          <div class="chips" id="infoChips"></div>
+        </div>
         <p class="desc" id="infoDesc"></p>
       </div>
     </section>
   </main>
 
-  <nav class="timeline" id="timeline" aria-label="공간 이동"></nav>
+  <nav class="timeline" id="timeline" aria-label="공간 선택"></nav>
   <div class="footnote">
-    <span>이미지와 평면도는 59A 타입 기준이며, 창밖 조망은 중층 세대의 예상 풍경을 반영한 연출입니다.</span><span>← → 이동 · F 전체화면 · ESC 닫기</span>
+    <span>※ 지형·랜드마크 방위는 경기도 과천시 주암동 63-9 실제 좌표(37.4608°N, 127.0328°E) 기준이며, 단지배치도상 101동 미세 각도·앞동 거리는 상단 슬라이더로 즉시 보정할 수 있습니다.</span>
+    <span>← → 공간 이동 · 드래그 시선 회전 · F 전체화면</span>
   </div>
 </div>
 
 <script>
-const ROOMS = [
+/* ============================================================================
+ * 1. 디에이치 아델스타 (경기도 과천시 주암동 63-9) 실제 지리·지형 데이터
+ *    기준점: 37.4608°N, 127.0328°E (지반고 약 42m ASL)
+ *    각 랜드마크의 방위각(deg, 북=0, 동=90, 남=180, 서=270), 거리(m), 해발/높이(m)
+ * ============================================================================ */
+const SITE = {
+  lat: 37.4608,
+  lng: 127.0328,
+  groundASL: 42
+};
+
+const MOUNTAIN_RIDGES = [
   {
-    id:'01', name:'현관', en:'Entry', x:465, y:405, angle:58, len:172, spread:46,
-    chips:['중문 · 붙박이 신발장','복도로 이어지는 진입축'],
-    desc:'문을 열면 우드 수납과 간접조명이 먼저 반깁니다. 중문 너머로 복도가 길게 트여, 들어서는 순간 집의 깊이가 보이는 구조입니다.'
+    name: '청계산 능선 (옥녀봉~매봉~이수봉)',
+    short: '청계산',
+    colorDay: [78, 102, 114],
+    points: [
+      [88, 4200, 210], [98, 3900, 285], [108, 3300, 375],
+      [120, 3400, 440], [132, 3700, 582],
+      [144, 4100, 545], [156, 4600, 470],
+      [168, 5200, 340], [180, 5600, 220], [192, 5400, 165]
+    ]
   },
   {
-    id:'02', name:'복도 · 맞통풍 축', en:'Central Axis', x:630, y:550, angle:-2, len:190, spread:36,
-    chips:['4Bay 판상형','남북 맞통풍'],
-    desc:'현관에서 복도를 따라 걸으면 거실과 주방·식당이 한 직선 위에 겹칩니다. 남향 거실창과 북향 주방창이 마주 보는 배치라 창만 열어도 바람이 관통합니다.'
+    name: '관악산 능선 (과천·연주대 방면)',
+    short: '관악산',
+    colorDay: [86, 106, 120],
+    points: [
+      [218, 5600, 175], [232, 5200, 310], [246, 4900, 480],
+      [258, 4800, 632],
+      [270, 4700, 540], [282, 4600, 390], [294, 4300, 230]
+    ]
   },
   {
-    id:'03', name:'침실 3', en:'Bedroom 3', x:390, y:690, angle:90, len:180, spread:42, view:'남향 · 조경 아래로 102·103동·도심',
-    chips:['2.7 × 3.4m','남향 창'],
-    desc:'남향 창 아래 책상, 옆으로 침대를 둔 아이방 겸 서재. 바로 아래로 단지 조경이 내려다보이고, 그 너머 정면과 오른쪽에 102·103동 아파트와 도심 건물이 서 있어 창이 답답하지 않습니다.'
-  },
-  {
-    id:'04', name:'침실 2', en:'Bedroom 2', x:600, y:690, angle:90, len:180, spread:42, view:'남향 · 조경수·아파트 단지·도심',
-    chips:['2.7 × 3.4m','남향 창'],
-    desc:'붙박이 옷장과 낮은 침대, 놀이 공간까지 한 번에 담기는 둘째 방. 창을 등지지 않게 가구를 둬 아이가 앉은 자리에서도 바깥이 보이고, 창밖에는 조경수 너머로 아파트 동과 도심 건물이 겹쳐 보입니다.'
-  },
-  {
-    id:'05', name:'주방 · 식당', en:'Kitchen & Dining', x:830, y:455, angle:-90, len:212, spread:46, view:'북향 · 소공원 너머 도심 스카이라인',
-    chips:['3.3 × 4.0m','북향 창 · 4Bay 맞통풍'],
-    desc:'거실에서 식탁을 지나 북향 개수대 창까지 한 직선으로 트인 개방형 주방. 남향 거실창과 마주 보는 4Bay 맞통풍 축이라 창만 열어도 바람이 관통합니다. 왼쪽은 유리문 보조주방, 오른쪽은 빌트인 냉장고와 키큰장이 벽처럼 서고, 개수대 창 너머로는 소공원 수목 위로 양재·주암 도심 스카이라인이 겹칩니다.'
-  },
-  {
-    id:'06', name:'거실', en:'Living Room', x:845, y:620, angle:90, len:240, spread:52, view:'남향 · 조경·102동·도심 스카이라인',
-    chips:['3.6 × 4.5m','남향 통창'],
-    desc:'우물천장 간접조명과 남향 통창이 만드는 메인 공간. 창 아래로는 단지 수경과 산책로가 내려다보이고, 오른쪽 대각선에는 102·103동 아파트 타워가, 왼쪽 공원 너머로는 양재동 오피스·상가 스카이라인이 함께 걸립니다.'
-  },
-  {
-    id:'07', name:'안방', en:'Master Bedroom', x:1155, y:610, angle:92, len:235, spread:46, view:'남향 발코니 · 조경 너머 도심',
-    chips:['침실 1 · 3.3 × 3.3m','남향 발코니'],
-    desc:'원목 헤드월에 낮은 침대를 둔 안방. 발코니 난간 아래로 단지 수경과 소나무가 내려다보이고, 길 건너 공원 너머로 양재동 상가·대형마트·오피스 건물과 도심 스카이라인이 이어집니다. 옆으로 드레스룸과 욕실이 연결됩니다.'
-  },
-  {
-    id:'08', name:'드레스룸', en:'Dressing Room', x:1150, y:372, angle:-90, len:92, spread:58, view:'북서 · 소공원 녹지',
-    chips:['1.7 × 1.4m','환기창'],
-    desc:'시스템 행거와 서랍, 유리 중문으로 정돈되는 1.7m 폭 드레스룸. 환기창과 라인 조명이 있어 옷장 냄새와 습기가 덜 남습니다.'
+    name: '우면산 (서초·양재 방면)',
+    short: '우면산',
+    colorDay: [72, 98, 96],
+    points: [
+      [298, 2500, 150], [312, 2200, 240], [326, 2100, 293],
+      [340, 2200, 235], [354, 2400, 160], [6, 2700, 115]
+    ]
   }
 ];
 
+const LANDMARKS = [
+  { az: 356, dist: 165, h: 20, wDeg: 14, kind: 'public', label: '서울시보건환경연구원 · 장군마을3길', sub: '북측 약 165m' },
+  { az: 326, dist: 2100, h: 251, wDeg: 0, kind: 'peak', label: '우면산 (293m)', sub: '북서 2.1km' },
+  { az: 24, dist: 950, h: 26, wDeg: 8, kind: 'commercial', label: '코스트코 · 이마트 양재점', sub: '북북동 약 1.0km' },
+  { az: 35, dist: 1100, h: 18, wDeg: 10, kind: 'park', label: '매헌시민의숲 · 양재천', sub: '북동 약 1.1km' },
+  { az: 47, dist: 1320, h: 102, wDeg: 6.5, kind: 'hq', label: '현대자동차 본사 (양재 사옥)', sub: '북동 약 1.3km' },
+  { az: 58, dist: 1550, h: 68, wDeg: 12, kind: 'city', label: '양재IC · 서초 오피스 스카이라인', sub: '북동 1.5km+' },
+  { az: 108, dist: 3300, h: 333, wDeg: 0, kind: 'peak', label: '청계산 옥녀봉 (375m)', sub: '동남동 3.3km' },
+  { az: 132, dist: 3700, h: 540, wDeg: 0, kind: 'peak', label: '청계산 매봉 (582m)', sub: '남동 3.7km' },
+  { az: 112, dist: 1250, h: 48, wDeg: 11, kind: 'apt', label: '서초포레스타 · 내곡 방면', sub: '동남동 1.2km' },
+  { az: 178, dist: 680, h: 42, wDeg: 22, kind: 'juam', label: '과천 주암지구 (남측 개발예정·녹지축)', sub: '정남 0.6~1.2km' },
+  { az: 208, dist: 920, h: 28, wDeg: 14, kind: 'low', label: '주암동 저층 주거·화훼단지 방향', sub: '남남서 0.9km' },
+  { az: 258, dist: 4800, h: 590, wDeg: 0, kind: 'peak', label: '관악산 연주대 (632m)', sub: '서남서 4.8km' }
+];
+
+/* ============================================================================
+ * 2. 101동 601호 (59A 4Bay 판상형) 공간 정의
+ * ============================================================================ */
+const ROOMS = [
+  {
+    id:'01', name:'현관', en:'Entry', x:465, y:405, planAngle:58, len:165, spread:46,
+    hasWindow:false, relAz:null,
+    chips:['101동 601호 진입','중문 · 붙박이 수납'],
+    descFn: () => '현관문을 열고 들어서는 공간입니다. 창문이 없는 실내 진입축으로, 중문 너머로 남·북 맞통풍이 형성되는 거실과 주방 축이 자연스럽게 연결됩니다.'
+  },
+  {
+    id:'02', name:'복도 · 맞통풍 축', en:'Central Axis', x:630, y:550, planAngle:-2, len:185, spread:36,
+    hasWindow:true, relAz:0,
+    chips:['4Bay 판상형','남↔북 맞통풍'],
+    descFn: (st) => `거실 전면창(<b>${dirKr(st.livingAz)} ${st.livingAz}°</b>)과 주방 후면창(<b>${dirKr(normDeg(st.livingAz+180))} ${normDeg(st.livingAz+180)}°</b>)이 일직선으로 마주 보는 구조입니다. 남측 주암·청계산 바람길과 북측 우면산·양재천 방향 공기가 그대로 관통합니다.`
+  },
+  {
+    id:'03', name:'침실 3', en:'Bedroom 3', x:390, y:690, planAngle:90, len:180, spread:42,
+    hasWindow:true, relAz:-4,
+    chips:['전면 4Bay','6층 눈높이 조망'],
+    descFn: (st) => `거실과 같은 <b>${dirKr(st.livingAz)}</b> 전면축에 놓인 침실 3입니다. 6층(지상 약 ${st.eyeHeight}m) 높이로 단지 내부 조경 수목 상단부가 시야 하단에 깔리고, 앞동(${st.frontDist}m)과 인동 사이 통경축 너머로 ${frontFarDesc(st.livingAz)} 방향이 열립니다.`
+  },
+  {
+    id:'04', name:'침실 2', en:'Bedroom 2', x:600, y:690, planAngle:90, len:180, spread:42,
+    hasWindow:true, relAz:-2,
+    chips:['전면 4Bay','채광 우수'],
+    descFn: (st) => `거실 바로 옆 전면 배치 방으로, 창밖 방향은 거실과 동일한 <b>${dirKr(st.livingAz)} (${st.livingAz}°)</b>입니다. 6층 특성상 고층보다 단지 수목의 초록빛이 가깝게 들어오며, 앞동 좌우 위치에 따라 원경 개방감이 달라집니다.`
+  },
+  {
+    id:'05', name:'주방 · 식당', en:'Kitchen & Dining', x:830, y:455, planAngle:-90, len:210, spread:46,
+    hasWindow:true, relAz:180,
+    chips:['후면 북측창','장군마을3길 · 양재동 방면'],
+    descFn: (st) => {
+      const bAz = normDeg(st.livingAz + 180);
+      return `거실의 정반대편(<b>${dirKr(bAz)} ${bAz}°</b>)을 바라보는 주방 개수대 창입니다. <b>실제 양재동 생활권(코스트코·이마트 양재점, 현대차 본사, 매헌시민의숲)과 우면산, 장군마을3길·서울시보건환경연구원</b>은 남측 거실이 아니라 바로 이 <b>북측 창 방향</b>에 자리합니다.`;
+    }
+  },
+  {
+    id:'06', name:'거실', en:'Living Room', x:845, y:620, planAngle:90, len:240, spread:56,
+    hasWindow:true, relAz:0,
+    chips:['3.6 × 4.5m 통창','6층 실측 조망'],
+    descFn: (st) => {
+      const az = st.livingAz;
+      const openText = Math.abs(st.frontOffset) >= 16
+        ? `앞동이 시선에서 <b>${st.frontOffset > 0 ? '우측' : '좌측'} ${Math.abs(st.frontOffset)}°</b> 비켜서 있어 정면 통경축으로 원경이 시원하게 열립니다.`
+        : `앞동이 정면 가까이에 위치해 <b>이격거리 ${st.frontDist}m</b> 기준 6층 눈높이에서 앞동 중저층 파사드가 시야 중심에 걸립니다.`;
+      return `<b>101동 601호(6층·눈높이 약 ${st.eyeHeight}m)</b> 거실 통창의 실제 기준 방위(<b>${dirKr(az)} ${az}°</b>) 시뮬레이션입니다. 발아래 근경은 단지 조경 수목과 수경·보행로가 채우고, ${openText} 원경은 ${frontFarDesc(az)} 방면으로 이어집니다(양재동 대형마트·오피스는 반대편 북측 주방 방향입니다).`;
+    }
+  },
+  {
+    id:'07', name:'안방', en:'Master Bedroom', x:1155, y:610, planAngle:92, len:230, spread:46,
+    hasWindow:true, relAz:4,
+    chips:['침실 1 · 전면 발코니','6층 수목뷰'],
+    descFn: (st) => `거실 우측 끝단에 배치된 안방입니다. 기존 잘못된 설명과 달리 양재동 상가·대형마트는 반대편 북쪽에 있으며, 실제 안방 발코니 창(<b>${dirKr(normDeg(st.livingAz+4))}</b>)에서는 단지 조경과 ${frontFarDesc(normDeg(st.livingAz+4))} 방향 스카이라인이 조망됩니다.`
+  },
+  {
+    id:'08', name:'드레스룸', en:'Dressing Room', x:1150, y:372, planAngle:-90, len:95, spread:56,
+    hasWindow:true, relAz:180,
+    chips:['북측 환기창','우면산·소공원 방면'],
+    descFn: (st) => {
+      const bAz = normDeg(st.livingAz + 180);
+      return `주방과 같은 <b>${dirKr(bAz)} (${bAz}°)</b> 방향의 소형 환기창입니다. 6층 높이에서 장군마을3길과 북측 소공원·서울시보건환경연구원 방면, 멀리 우면산·양재동 방향의 채광과 환기를 확보합니다.`;
+    }
+  }
+];
+
+/* ============================================================================
+ * 3. 상태 관리
+ * ============================================================================ */
+const state = {
+  roomIdx: 5,
+  livingAz: 158,
+  panDeg: 0,
+  frontDist: 52,
+  frontOffset: 24,
+  frontFloors: 26,
+  eyeHeight: 18.5,
+  hour: 13.5,
+  showLabels: true,
+  photoMode: false
+};
+
 const $ = s => document.querySelector(s);
-const pinsEl = $('#pins'), timelineEl = $('#timeline'), coneG = $('#coneG'), coneGrad = $('#coneGrad');
-const viewImg = $('#viewImg'), view = $('#view');
-let current = 0;
+const normDeg = d => ((d % 360) + 360) % 360;
+const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
 
-/* pins */
-ROOMS.forEach((r,i)=>{
-  const b = document.createElement('button');
-  b.type='button'; b.className='pin'; b.dataset.index=i; b.dataset.name=r.name;
-  b.style.left = (r.x/1438*100)+'%';
-  b.style.top  = (r.y/1093*100)+'%';
-  b.textContent = r.id;
-  b.setAttribute('aria-label', r.id+' '+r.name);
-  b.addEventListener('click', ()=> select(i));
-  pinsEl.appendChild(b);
-});
-
-/* timeline */
-ROOMS.forEach((r,i)=>{
-  const b = document.createElement('button');
-  b.type='button'; b.className='tl'; b.dataset.index=i;
-  b.innerHTML = '<span class="n">'+r.id+'</span><span class="t">'+r.name+'</span>';
-  b.addEventListener('click', ()=> select(i));
-  timelineEl.appendChild(b);
-});
-
-function drawCone(r){
-  const rad = d => d*Math.PI/180;
-  const a1 = rad(r.angle - r.spread/2), a2 = rad(r.angle + r.spread/2);
-  const p1 = [r.x + r.len*Math.cos(a1), r.y + r.len*Math.sin(a1)];
-  const p2 = [r.x + r.len*Math.cos(a2), r.y + r.len*Math.sin(a2)];
-  coneGrad.setAttribute('cx', r.x); coneGrad.setAttribute('cy', r.y); coneGrad.setAttribute('r', r.len);
-  coneG.innerHTML =
-    '<path d="M '+r.x+' '+r.y+' L '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+
-    ' A '+r.len+' '+r.len+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' Z" fill="url(#coneGrad)"/>'+
-    '<path d="M '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A '+r.len+' '+r.len+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+
-    '" fill="none" stroke="#a97c46" stroke-opacity=".5" stroke-width="1.4" stroke-dasharray="5 5"/>';
-  coneG.style.opacity = 0;
-  requestAnimationFrame(()=>{ coneG.style.transition='opacity .45s ease'; coneG.style.opacity = 1; });
+function dirKr(deg){
+  const d = normDeg(deg);
+  const dirs = ['정북','북북동','북동','동북동','정동','동남동','남동','남남동','정남','남남서','남서','서남서','정서','서북서','북서','북북서'];
+  return dirs[Math.round(d / 22.5) % 16];
 }
 
-function select(i, opts={}){
-  current = (i + ROOMS.length) % ROOMS.length;
-  const r = ROOMS[current];
+function frontFarDesc(deg){
+  const d = normDeg(deg);
+  if (d >= 120 && d < 165) return '<b>청계산 능선(옥녀봉~매봉)</b>과 내곡·주암 녹지축';
+  if (d >= 165 && d < 198) return '<b>과천 주암지구(남측)</b>와 좌측 청계산·우측 관악산 사이 열린 축';
+  if (d >= 198 && d <= 245) return '<b>관악산 동쪽 자락</b>과 과천 주암동 남서측 방향';
+  return '주암동·양재동 일대';
+}
 
-  document.querySelectorAll('.pin').forEach((p,k)=> p.classList.toggle('active', k===current));
-  document.querySelectorAll('.tl').forEach((t,k)=> t.classList.toggle('active', k===current));
+/* ============================================================================
+ * 4. 2.5D 실측 조망 파노라마 렌더러 (HTML5 Canvas)
+ * ============================================================================ */
+const simCanvas = $('#simCanvas');
+const ctx = simCanvas.getContext('2d');
+const radarCanvas = $('#radarCanvas');
+const rctx = radarCanvas.getContext('2d');
 
-  const tl = document.querySelectorAll('.tl')[current];
-  if (tl && tl.scrollIntoView && window.innerWidth <= 960){
-    tl.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+function resizeCanvas(){
+  const rect = simCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (rect.width > 0 && rect.height > 0){
+    simCanvas.width = Math.round(rect.width * dpr);
+    simCanvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+}
+
+function getSkyPalette(hour){
+  if (hour >= 19.5 || hour < 5.5){
+    return { top:'#0b1020', mid:'#162138', hor:'#28354c', haze:'rgba(32,45,68,0.55)', isNight:true, sunAlpha:0 };
+  }
+  if (hour >= 16.5){
+    return { top:'#2b426b', mid:'#8b6e78', hor:'#f0a66c', haze:'rgba(240,170,115,0.34)', isNight:false, sunAlpha:0.95 };
+  }
+  if (hour < 10.2){
+    return { top:'#4b82b8', mid:'#8eb9dc', hor:'#e8e3d6', haze:'rgba(232,228,218,0.35)', isNight:false, sunAlpha:0.85 };
+  }
+  return { top:'#3572b0', mid:'#78afd8', hor:'#dce8f0', haze:'rgba(218,232,242,0.34)', isNight:false, sunAlpha:0.7 };
+}
+
+function getSunPos(hour){
+  const t = Math.max(6, Math.min(18.5, hour));
+  const az = 90 + (t - 6) * 15;
+  const alt = Math.max(-5, Math.sin(((t - 6) / 12) * Math.PI) * 52);
+  return { az, alt };
+}
+
+function currentCameraAz(){
+  const room = ROOMS[state.roomIdx];
+  if (!room.hasWindow) return normDeg(state.livingAz + state.panDeg);
+  return normDeg(state.livingAz + room.relAz + state.panDeg);
+}
+
+function renderScene(){
+  const W = simCanvas.clientWidth;
+  const H = simCanvas.clientHeight;
+  if (!W || !H) return;
+
+  const room = ROOMS[state.roomIdx];
+  if (!room.hasWindow){
+    renderIndoorEntry(W, H);
+    renderRadar();
+    return;
   }
 
-  // photo
-  viewImg.classList.add('loading');
-  const next = new Image();
-  next.onload = ()=>{ viewImg.src = './assets/room-'+r.id+'.jpg'; viewImg.classList.remove('loading'); };
-  next.src = './assets/room-'+r.id+'.jpg';
-  viewImg.alt = r.name + ' 인테리어';
+  const camAz = currentCameraAz();
+  const FOV_X = 96;
+  const FOV_Y = FOV_X * (H / W);
+  const horizonY = H * 0.56;
+  const pxPerDegX = W / FOV_X;
+  const pxPerDegY = H / FOV_Y;
 
-  // text
+  const azToX = az => W * 0.5 + angDiff(az, camAz) * pxPerDegX;
+  const elevToY = elevDeg => horizonY - elevDeg * pxPerDegY;
+
+  const sky = getSkyPalette(state.hour);
+  const eyeASL = SITE.groundASL + state.eyeHeight;
+
+  // 1) 하늘 그라데이션
+  const grad = ctx.createLinearGradient(0, 0, 0, horizonY + 30);
+  grad.addColorStop(0, sky.top);
+  grad.addColorStop(0.58, sky.mid);
+  grad.addColorStop(1, sky.hor);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (sky.isNight){
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 42; i++){
+      const sx = ((i * 197 + 31) % 360);
+      const x = azToX(sx);
+      const y = ((i * 73) % Math.floor(horizonY * 0.78));
+      if (x >= 0 && x <= W) ctx.fillRect(x, y, 1.4, 1.4);
+    }
+  }
+
+  // 2) 태양 글로우
+  const sun = getSunPos(state.hour);
+  if (!sky.isNight && sun.alt > -2){
+    const sx = azToX(sun.az);
+    const sy = elevToY(sun.alt);
+    if (sx > -200 && sx < W + 200){
+      const sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 130);
+      sg.addColorStop(0, 'rgba(255,250,230,0.95)');
+      sg.addColorStop(0.25, state.hour >= 16.5 ? 'rgba(255,175,95,0.45)' : 'rgba(255,244,210,0.32)');
+      sg.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 130, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 3) 지평선 대지 베이스
+  const groundGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+  groundGrad.addColorStop(0, sky.isNight ? '#1b2430' : '#b7c2ba');
+  groundGrad.addColorStop(0.35, sky.isNight ? '#161e26' : '#7b8c73');
+  groundGrad.addColorStop(1, sky.isNight ? '#10151b' : '#4a5a44');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+
+  // 4) 실제 산맥 능선
+  MOUNTAIN_RIDGES.forEach(ridge => {
+    ctx.beginPath();
+    let started = false;
+    let lastX = 0;
+    ridge.points.forEach(([az, dist, peakASL]) => {
+      const diff = angDiff(az, camAz);
+      if (Math.abs(diff) > 120) return;
+      const x = W * 0.5 + diff * pxPerDegX;
+      const elev = Math.atan2(peakASL - eyeASL, dist) * 180 / Math.PI;
+      const y = elevToY(elev);
+      if (!started){
+        ctx.moveTo(x, horizonY + 8);
+        ctx.lineTo(x, y);
+        started = true;
+      } else {
+        ctx.lineTo(x, y);
+      }
+      lastX = x;
+    });
+    if (started){
+      ctx.lineTo(lastX, horizonY + 8);
+      ctx.closePath();
+      const [r, g, b] = ridge.colorDay;
+      if (sky.isNight){
+        ctx.fillStyle = `rgba(${Math.round(r*0.25)},${Math.round(g*0.28)},${Math.round(b*0.36)},0.95)`;
+      } else if (state.hour >= 16.5){
+        ctx.fillStyle = `rgba(${Math.min(255,r+30)},${g},${Math.max(60,b-10)},0.88)`;
+      } else {
+        ctx.fillStyle = `rgba(${r},${g},${b},0.84)`;
+      }
+      ctx.fill();
+    }
+  });
+
+  // 대기 원근감 안개
+  const hazeGrad = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 18);
+  hazeGrad.addColorStop(0, 'rgba(255,255,255,0)');
+  hazeGrad.addColorStop(1, sky.haze);
+  ctx.fillStyle = hazeGrad;
+  ctx.fillRect(0, horizonY - 40, W, 58);
+
+  // 5) 중·원경 실제 랜드마크 건물군
+  const sortedLM = [...LANDMARKS].sort((a, b) => b.dist - a.dist);
+  const labelQueue = [];
+
+  sortedLM.forEach(lm => {
+    const diff = angDiff(lm.az, camAz);
+    if (Math.abs(diff) > FOV_X * 0.65) return;
+
+    const cx = W * 0.5 + diff * pxPerDegX;
+    const baseElev = Math.atan2(-state.eyeHeight, lm.dist) * 180 / Math.PI;
+    const topElev = Math.atan2(lm.h - state.eyeHeight, lm.dist) * 180 / Math.PI;
+    const yBot = elevToY(baseElev);
+    const yTop = elevToY(topElev);
+
+    if (lm.kind === 'peak'){
+      const peakElev = Math.atan2((lm.h + SITE.groundASL) - eyeASL, lm.dist) * 180 / Math.PI;
+      labelQueue.push({ x: cx, y: elevToY(peakElev) - 10, label: lm.label, sub: lm.sub, priority: 2 });
+      return;
+    }
+
+    const bw = Math.max(24, lm.wDeg * pxPerDegX);
+    const bh = Math.max(6, yBot - yTop);
+
+    if (lm.kind === 'hq'){
+      const tw = bw * 0.42;
+      ctx.fillStyle = sky.isNight ? '#2c3d55' : '#6b7e92';
+      ctx.fillRect(cx - bw * 0.5, yTop, tw, bh);
+      ctx.fillRect(cx + bw * 0.5 - tw, yTop + 2, tw, bh - 2);
+      if (sky.isNight){
+        drawTinyWindows(cx - bw * 0.5 + 3, yTop + 4, tw - 6, bh - 8, 2, 7, 'rgba(255,232,175,0.65)');
+        drawTinyWindows(cx + bw * 0.5 - tw + 3, yTop + 6, tw - 6, bh - 10, 2, 7, 'rgba(255,232,175,0.65)');
+      }
+    } else if (lm.kind === 'park'){
+      ctx.fillStyle = sky.isNight ? '#1b2c25' : '#4f7654';
+      for (let i = -3; i <= 3; i++){
+        ctx.beginPath();
+        ctx.arc(cx + i * (bw / 7), yBot - 5, 11 + (Math.abs(i) % 2) * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (lm.kind === 'juam'){
+      const blocks = 6;
+      const gap = 4;
+      const uw = (bw - gap * (blocks - 1)) / blocks;
+      for (let i = 0; i < blocks; i++){
+        const bx = cx - bw / 2 + i * (uw + gap);
+        const hMod = bh * (0.72 + ((i * 37) % 10) * 0.04);
+        ctx.fillStyle = sky.isNight ? '#263140' : '#969da3';
+        ctx.fillRect(bx, yBot - hMod, uw, hMod);
+        if (sky.isNight){
+          drawTinyWindows(bx + 2, yBot - hMod + 3, uw - 4, hMod - 6, 2, 4, 'rgba(255,220,150,0.45)');
+        }
+      }
+    } else if (lm.kind === 'public'){
+      ctx.fillStyle = sky.isNight ? '#2b333d' : '#b7b3a8';
+      ctx.fillRect(cx - bw * 0.5, yTop, bw, bh);
+      ctx.fillStyle = sky.isNight ? '#1e252e' : '#8d8a80';
+      ctx.fillRect(cx - bw * 0.5, yTop, bw, 4);
+      drawTinyWindows(cx - bw * 0.45, yTop + 8, bw * 0.9, bh - 14, 8, 3, sky.isNight ? 'rgba(255,235,180,0.5)' : 'rgba(65,82,98,0.45)');
+      ctx.fillStyle = sky.isNight ? '#1b1f25' : '#6c6f73';
+      ctx.fillRect(cx - bw * 0.75, yBot, bw * 1.5, 12);
+    } else {
+      const cols = lm.kind === 'commercial' ? 3 : 5;
+      const uw = bw / cols;
+      for (let i = 0; i < cols; i++){
+        const bx = cx - bw / 2 + i * uw;
+        const hMod = bh * (0.68 + ((i * 29) % 10) * 0.045);
+        ctx.fillStyle = sky.isNight ? '#242e3c' : (lm.kind === 'commercial' ? '#9c9288' : '#8c96a0');
+        ctx.fillRect(bx + 1, yBot - hMod, uw - 2, hMod);
+        if (sky.isNight){
+          drawTinyWindows(bx + 3, yBot - hMod + 3, uw - 6, hMod - 6, 2, 4, 'rgba(255,228,165,0.5)');
+        }
+      }
+    }
+
+    if (Math.abs(diff) < FOV_X * 0.46){
+      labelQueue.push({ x: cx, y: Math.min(yTop, yBot - 16) - 8, label: lm.label, sub: lm.sub, priority: 1 });
+    }
+  });
+
+  // 6) 근경: 단지 내 앞동
+  const isFrontView = Math.abs(angDiff(camAz, state.livingAz)) < 90;
+  if (isFrontView){
+    drawFrontBuilding(W, H, camAz, azToX, elevToY, pxPerDegX, sky, labelQueue);
+  }
+
+  // 7) 최근경: 6층 아래 단지 조경 수목 + 수경 + 산책로
+  drawComplexForeground(W, H, horizonY, elevToY, sky, isFrontView);
+
+  // 8) 거실 통창 프레임 & 유리 난간
+  drawWindowFrame(W, H, sky);
+
+  // 9) 상단 방위각 나침반 눈금자
+  drawCompassBar(W, camAz, FOV_X);
+
+  // 10) 지명 라벨
+  if (state.showLabels){
+    drawLabels(labelQueue, W, H);
+  }
+
+  // 11) 360° 레이더 미니맵
+  renderRadar();
+}
+
+function drawFrontBuilding(W, H, camAz, azToX, elevToY, pxPerDegX, sky, labelQueue){
+  const bAz = normDeg(state.livingAz + state.frontOffset);
+  const diff = angDiff(bAz, camAz);
+  const bWidthM = 34;
+  const halfAng = Math.atan2(bWidthM / 2, state.frontDist) * 180 / Math.PI;
+  if (Math.abs(diff) > 65 + halfAng) return;
+
+  const bHeightM = state.frontFloors * 2.9;
+  const x1 = azToX(bAz - halfAng);
+  const x2 = azToX(bAz + halfAng);
+  const bw = x2 - x1;
+
+  const topElev = Math.atan2(bHeightM - state.eyeHeight, state.frontDist) * 180 / Math.PI;
+  const botElev = Math.atan2(-state.eyeHeight, state.frontDist) * 180 / Math.PI;
+  const yTop = elevToY(topElev);
+  const yBot = elevToY(botElev);
+  const bh = yBot - yTop;
+
+  const bodyGrad = ctx.createLinearGradient(x1, yTop, x2, yTop);
+  if (sky.isNight){
+    bodyGrad.addColorStop(0, '#1e242d');
+    bodyGrad.addColorStop(0.7, '#27303c');
+    bodyGrad.addColorStop(1, '#191f28');
+  } else {
+    bodyGrad.addColorStop(0, '#d5d2cb');
+    bodyGrad.addColorStop(0.75, '#c2bfb8');
+    bodyGrad.addColorStop(1, '#9d9a94');
+  }
+  ctx.fillStyle = bodyGrad;
+  ctx.fillRect(x1, yTop, bw, bh);
+
+  const cols = 6;
+  const floors = state.frontFloors;
+  const fh = bh / floors;
+  const cw = (bw - 14) / cols;
+
+  for (let f = 0; f < floors; f++){
+    const fy = yBot - (f + 1) * fh;
+    if (fy > H || fy + fh < -10) continue;
+    for (let c = 0; c < cols; c++){
+      const fx = x1 + 7 + c * cw;
+      const lit = sky.isNight && (((f * 13 + c * 7) % 5) === 0);
+      ctx.fillStyle = sky.isNight
+        ? (lit ? 'rgba(255,222,155,0.78)' : 'rgba(34,46,62,0.85)')
+        : 'rgba(72,96,116,0.58)';
+      ctx.fillRect(fx + 2, fy + fh * 0.2, cw - 4, fh * 0.62);
+    }
+  }
+
+  const sameFloorY = elevToY(0);
+  if (sameFloorY > yTop && sameFloorY < yBot){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226,198,159,0.75)';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x1, sameFloorY);
+    ctx.lineTo(x2, sameFloorY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const cx = (x1 + x2) * 0.5;
+  if (cx > 20 && cx < W - 20){
+    labelQueue.push({
+      x: cx,
+      y: Math.max(66, Math.min(sameFloorY - 12, H * 0.45)),
+      label: `단지 앞동 (이격 ${state.frontDist}m · ${state.frontFloors}F)`,
+      sub: '점선 = 601호 6층 수평 눈높이',
+      priority: 3
+    });
+  }
+}
+
+function drawComplexForeground(W, H, horizonY, elevToY, sky, isFrontView){
+  const treeTopY = elevToY(Math.atan2(11.5 - state.eyeHeight, 26) * 180 / Math.PI);
+  const pathY = elevToY(Math.atan2(-state.eyeHeight, 22) * 180 / Math.PI);
+
+  if (pathY < H){
+    ctx.fillStyle = sky.isNight ? '#16222c' : (isFrontView ? '#6c8899' : '#6d7074');
+    ctx.fillRect(0, pathY - 8, W, H - pathY + 8);
+  }
+
+  const count = 16;
+  for (let i = 0; i <= count; i++){
+    const tx = (i / count) * W + Math.sin(i * 2.1) * 18;
+    const r = 28 + (i % 3) * 12;
+    const ty = Math.min(H - 12, treeTopY + 18 + (i % 4) * 9);
+    ctx.fillStyle = sky.isNight
+      ? (i % 2 ? '#142219' : '#1a2c20')
+      : (state.hour >= 16.5 ? (i % 2 ? '#3d4f33' : '#4d5d3c') : (i % 2 ? '#3c5e3a' : '#4c7246'));
+    ctx.beginPath();
+    ctx.arc(tx, ty, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawWindowFrame(W, H, sky){
+  const railY = H * 0.84;
+  ctx.fillStyle = sky.isNight ? 'rgba(180,210,235,0.06)' : 'rgba(255,255,255,0.10)';
+  ctx.fillRect(0, railY, W, H - railY);
+  ctx.fillStyle = sky.isNight ? '#2b313a' : '#494742';
+  ctx.fillRect(0, railY - 3, W, 5);
+
+  const fw = Math.max(10, W * 0.014);
+  ctx.fillStyle = '#252320';
+  ctx.fillRect(0, 0, fw, H);
+  ctx.fillRect(W - fw, 0, fw, H);
+  ctx.fillRect(0, 0, W, 8);
+  ctx.fillRect(0, H - 10, W, 10);
+
+  ctx.fillStyle = 'rgba(37,35,32,0.52)';
+  ctx.fillRect(W * 0.24, 0, 4, H);
+  ctx.fillRect(W * 0.76, 0, 4, H);
+}
+
+function drawCompassBar(W, camAz, fovX){
+  const barY = 50;
+  ctx.save();
+  ctx.fillStyle = 'rgba(15,18,24,0.52)';
+  ctx.fillRect(W * 0.14, barY - 12, W * 0.72, 24);
+
+  ctx.font = '600 10.5px Pretendard, sans-serif';
+  ctx.textAlign = 'center';
+  const startDeg = Math.floor((camAz - fovX * 0.36) / 5) * 5;
+  const endDeg = Math.ceil((camAz + fovX * 0.36) / 5) * 5;
+
+  for (let d = startDeg; d <= endDeg; d += 5){
+    const nd = normDeg(d);
+    const x = W * 0.5 + angDiff(nd, camAz) * (W / fovX);
+    if (x < W * 0.15 || x > W * 0.85) continue;
+    const isCard = nd % 45 === 0;
+    const isMajor = nd % 15 === 0;
+    ctx.strokeStyle = isCard ? '#e2c69f' : 'rgba(255,255,255,0.4)';
+    ctx.beginPath();
+    ctx.moveTo(x, barY + 10);
+    ctx.lineTo(x, barY + (isMajor ? 2 : 6));
+    ctx.stroke();
+
+    if (isCard){
+      const map = {0:'N 북',45:'NE 북동',90:'E 동',135:'SE 남동',180:'S 남',225:'SW 남서',270:'W 서',315:'NW 북서'};
+      ctx.fillStyle = '#f5d8aa';
+      ctx.fillText(map[nd], x, barY - 1);
+    } else if (isMajor){
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillText(nd + '°', x, barY - 1);
+    }
+  }
+  ctx.fillStyle = '#e2c69f';
+  ctx.beginPath();
+  ctx.moveTo(W * 0.5, barY + 12);
+  ctx.lineTo(W * 0.5 - 5, barY + 18);
+  ctx.lineTo(W * 0.5 + 5, barY + 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawLabels(items, W, H){
+  items.sort((a, b) => b.priority - a.priority);
+  const placed = [];
+  ctx.save();
+  ctx.font = '600 11px Pretendard, sans-serif';
+
+  items.forEach(it => {
+    const padX = 8;
+    const tw = ctx.measureText(it.label).width + padX * 2;
+    const th = 22;
+    let bx = Math.max(16, Math.min(W - tw - 16, it.x - tw / 2));
+    let by = Math.max(74, Math.min(H * 0.78, it.y - th));
+
+    for (let tries = 0; tries < 4; tries++){
+      const hit = placed.some(p => !(bx + tw + 6 < p.x || bx > p.x + p.w + 6 || by + th + 4 < p.y || by > p.y + p.h + 4));
+      if (!hit) break;
+      by -= (th + 6);
+    }
+    if (by < 68) return;
+    placed.push({ x: bx, y: by, w: tw, h: th });
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(it.x, by + th);
+    ctx.lineTo(it.x, Math.min(H * 0.82, it.y + 8));
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(18,21,28,0.78)';
+    roundRect(ctx, bx, by, tw, th, 6);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(226,198,159,0.55)';
+    ctx.stroke();
+
+    ctx.fillStyle = '#fbf7ef';
+    ctx.textAlign = 'center';
+    ctx.fillText(it.label, bx + tw / 2, by + 14.5);
+  });
+  ctx.restore();
+}
+
+function drawTinyWindows(x, y, w, h, cols, rows, color){
+  if (w < 4 || h < 4) return;
+  ctx.fillStyle = color;
+  const cw = w / cols, rh = h / rows;
+  for (let r = 0; r < rows; r++){
+    for (let c = 0; c < cols; c++){
+      ctx.fillRect(x + c * cw + 1, y + r * rh + 1, Math.max(1, cw - 2), Math.max(1, rh - 2));
+    }
+  }
+}
+
+function renderIndoorEntry(W, H){
+  ctx.fillStyle = '#24201c';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#e2c69f';
+  ctx.font = '600 15px Pretendard, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('현관은 외창이 없는 실내 진입 공간입니다.', W / 2, H / 2 - 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '400 12.5px Pretendard, sans-serif';
+  ctx.fillText('거실(06), 주방(05), 안방(07) 등 창이 있는 공간을 선택하면 101동 601호 실측 조망이 표시됩니다.', W / 2, H / 2 + 16);
+}
+
+function roundRect(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+/* ============================================================================
+ * 5. 우하단 360° 지리 레이더 미니맵
+ * ============================================================================ */
+function renderRadar(){
+  const W = radarCanvas.width, H = radarCanvas.height;
+  const cx = W / 2, cy = H / 2, R = W * 0.42;
+  rctx.clearRect(0, 0, W, H);
+
+  rctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  rctx.lineWidth = 1.5;
+  [0.45, 0.8, 1].forEach(k => {
+    rctx.beginPath();
+    rctx.arc(cx, cy, R * k, 0, Math.PI * 2);
+    rctx.stroke();
+  });
+
+  rctx.beginPath();
+  rctx.moveTo(cx, cy - R); rctx.lineTo(cx, cy + R);
+  rctx.moveTo(cx - R, cy); rctx.lineTo(cx + R, cy);
+  rctx.stroke();
+
+  const room = ROOMS[state.roomIdx];
+  if (room.hasWindow){
+    const camAz = currentCameraAz();
+    const a1 = (camAz - 48 - 90) * Math.PI / 180;
+    const a2 = (camAz + 48 - 90) * Math.PI / 180;
+    rctx.fillStyle = 'rgba(226,198,159,0.28)';
+    rctx.beginPath();
+    rctx.moveTo(cx, cy);
+    rctx.arc(cx, cy, R * 0.96, a1, a2);
+    rctx.closePath();
+    rctx.fill();
+  }
+
+  const tags = [
+    { az: 0, text: 'N', col: '#ff8a7a', dist: 0.92 },
+    { az: 35, text: '양재', col: '#9ad0ff', dist: 0.72 },
+    { az: 135, text: '청계산', col: '#9be0a5', dist: 0.74 },
+    { az: 180, text: '주암', col: '#e2c69f', dist: 0.78 },
+    { az: 258, text: '관악', col: '#9be0a5', dist: 0.76 },
+    { az: 326, text: '우면', col: '#9be0a5', dist: 0.74 }
+  ];
+  rctx.font = '700 18px Pretendard, sans-serif';
+  rctx.textAlign = 'center';
+  rctx.textBaseline = 'middle';
+  tags.forEach(t => {
+    const rad = (t.az - 90) * Math.PI / 180;
+    rctx.fillStyle = t.col;
+    rctx.fillText(t.text, cx + Math.cos(rad) * R * t.dist, cy + Math.sin(rad) * R * t.dist);
+  });
+
+  rctx.fillStyle = '#fff';
+  rctx.beginPath();
+  rctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  rctx.fill();
+}
+
+/* ============================================================================
+ * 6. 평면도 핀, 시선 부채꼴, UI 연동
+ * ============================================================================ */
+const pinsEl = $('#pins'), timelineEl = $('#timeline'), coneG = $('#coneG'), coneGrad = $('#coneGrad');
+const viewEl = $('#view'), viewImg = $('#viewImg'), stageInner = $('#stageInner'), planImg = $('#planImg');
+
+if (planImg.complete && planImg.naturalWidth === 0){
+  stageInner.classList.add('use-fallback');
+}
+viewImg.addEventListener('load', () => viewEl.classList.remove('photo-missing'));
+viewImg.addEventListener('error', () => viewEl.classList.add('photo-missing'));
+
+ROOMS.forEach((r, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'pin'; b.dataset.name = r.name;
+  b.style.left = (r.x / 1438 * 100) + '%';
+  b.style.top = (r.y / 1093 * 100) + '%';
+  b.textContent = r.id;
+  b.addEventListener('click', () => selectRoom(i));
+  pinsEl.appendChild(b);
+
+  const t = document.createElement('button');
+  t.type = 'button'; t.className = 'tl';
+  t.innerHTML = `<span class="n">${r.id}</span><span class="t">${r.name}</span>`;
+  t.addEventListener('click', () => selectRoom(i));
+  timelineEl.appendChild(t);
+});
+
+function drawPlanCone(r){
+  const effectiveAngle = r.hasWindow ? (r.planAngle + state.panDeg * 0.7) : r.planAngle;
+  const rad = d => d * Math.PI / 180;
+  const a1 = rad(effectiveAngle - r.spread / 2), a2 = rad(effectiveAngle + r.spread / 2);
+  const p1 = [r.x + r.len * Math.cos(a1), r.y + r.len * Math.sin(a1)];
+  const p2 = [r.x + r.len * Math.cos(a2), r.y + r.len * Math.sin(a2)];
+  coneGrad.setAttribute('cx', r.x); coneGrad.setAttribute('cy', r.y); coneGrad.setAttribute('r', r.len);
+  coneG.innerHTML =
+    `<path d="M ${r.x} ${r.y} L ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A ${r.len} ${r.len} 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} Z" fill="url(#coneGrad)"/>` +
+    `<path d="M ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A ${r.len} ${r.len} 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="#a97c46" stroke-opacity=".6" stroke-width="2" stroke-dasharray="6 5"/>`;
+}
+
+function updateUI(){
+  const r = ROOMS[state.roomIdx];
+  document.querySelectorAll('.pin').forEach((el, k) => el.classList.toggle('active', k === state.roomIdx));
+  document.querySelectorAll('.tl').forEach((el, k) => el.classList.toggle('active', k === state.roomIdx));
+
   $('#infoIdx').textContent = r.id;
   $('#infoName').textContent = r.name;
   $('#infoEn').textContent = r.en;
   $('#badgeRoom').textContent = r.name;
-  $('#fsName').textContent = r.id + ' ' + r.name;
-  $('#fsMeta').textContent = r.en;
+  $('#badgeUnit').textContent = `101동 601호 (6F · ${state.eyeHeight}m)`;
 
-  const chips = $('#infoChips');
-  chips.innerHTML = '';
-  r.chips.forEach((c, k)=>{
+  const az = state.livingAz;
+  $('#valAz').textContent = `${az}° (${dirKr(az)})`;
+  $('#valDist').textContent = `${state.frontDist}m`;
+  $('#valOffset').textContent = state.frontOffset === 0
+    ? '정면 0° (직접 차폐)'
+    : `${state.frontOffset > 0 ? '우측' : '좌측'} ${state.frontOffset > 0 ? '+' : ''}${state.frontOffset}°`;
+  $('#valEye').textContent = `${state.eyeHeight}m`;
+  $('#bearingSummary').textContent = `거실 ${az}° (${dirKr(az)}) · 6층 눈높이 ${state.eyeHeight}m`;
+  $('#planBearingText').textContent = `거실 기준 방위: ${dirKr(az)} ${az}° · 주방(후면): ${dirKr(normDeg(az + 180))} ${normDeg(az + 180)}°`;
+
+  const northRotation = 180 - az;
+  $('#compassArrow').style.transform = `rotate(${northRotation}deg)`;
+
+  const chipsEl = $('#infoChips');
+  chipsEl.innerHTML = '';
+  r.chips.forEach((c, idx) => {
     const s = document.createElement('span');
-    s.className = 'chip' + (k===0 ? '' : ' plain');
-    s.textContent = c; chips.appendChild(s);
+    s.className = 'chip' + (idx === 0 ? '' : ' plain');
+    s.textContent = c;
+    chipsEl.appendChild(s);
   });
-  if (r.view){
+  if (r.hasWindow){
+    const wAz = normDeg(state.livingAz + r.relAz);
     const s = document.createElement('span');
-    s.className = 'chip plain'; s.textContent = '창밖 · ' + r.view;
-    chips.appendChild(s);
+    s.className = 'chip plain';
+    s.textContent = `창문 방위 · ${dirKr(wAz)} ${wAz}°`;
+    chipsEl.appendChild(s);
   }
-  $('#infoDesc').innerHTML = r.desc;
 
-  drawCone(r);
-  if (!opts.silent){ try{ history.replaceState(null,'','#'+r.id); }catch(e){} }
+  $('#infoDesc').innerHTML = r.descFn(state);
+
+  viewEl.classList.remove('photo-missing');
+  viewImg.src = `./assets/room-${r.id}.jpg`;
+
+  drawPlanCone(r);
+  renderScene();
 }
 
-/* fullscreen */
+function selectRoom(idx){
+  state.roomIdx = (idx + ROOMS.length) % ROOMS.length;
+  state.panDeg = 0;
+  updateUI();
+}
+
+/* ============================================================================
+ * 7. 인터랙션
+ * ============================================================================ */
+$('#rngAz').addEventListener('input', e => {
+  state.livingAz = Number(e.target.value);
+  document.querySelectorAll('.preset-btn[data-az]').forEach(b => b.classList.toggle('active', Number(b.dataset.az) === state.livingAz));
+  updateUI();
+});
+$('#rngDist').addEventListener('input', e => { state.frontDist = Number(e.target.value); updateUI(); });
+$('#rngOffset').addEventListener('input', e => { state.frontOffset = Number(e.target.value); updateUI(); });
+$('#rngEye').addEventListener('input', e => { state.eyeHeight = Number(e.target.value); updateUI(); });
+
+document.querySelectorAll('.preset-btn[data-az]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.livingAz = Number(btn.dataset.az);
+    $('#rngAz').value = state.livingAz;
+    document.querySelectorAll('.preset-btn[data-az]').forEach(b => b.classList.toggle('active', b === btn));
+    updateUI();
+  });
+});
+
+document.querySelectorAll('.preset-btn[data-time]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.hour = Number(btn.dataset.time);
+    document.querySelectorAll('.preset-btn[data-time]').forEach(b => b.classList.toggle('active', b === btn));
+    renderScene();
+  });
+});
+
+$('#modeSimBtn').addEventListener('click', () => {
+  state.photoMode = false;
+  viewEl.classList.remove('photo-mode');
+  $('#modeSimBtn').classList.add('active');
+  $('#modePhotoBtn').classList.remove('active');
+  resizeCanvas(); renderScene();
+});
+$('#modePhotoBtn').addEventListener('click', () => {
+  state.photoMode = true;
+  viewEl.classList.add('photo-mode');
+  $('#modePhotoBtn').classList.add('active');
+  $('#modeSimBtn').classList.remove('active');
+});
+
+$('#labelToggleBtn').addEventListener('click', e => {
+  state.showLabels = !state.showLabels;
+  e.currentTarget.textContent = state.showLabels ? '지명 표기 ON' : '지명 표기 OFF';
+  renderScene();
+});
+
+let dragging = false, lastX = 0;
+simCanvas.addEventListener('pointerdown', e => {
+  dragging = true; lastX = e.clientX;
+  simCanvas.setPointerCapture(e.pointerId);
+});
+simCanvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX; lastX = e.clientX;
+  state.panDeg = Math.max(-48, Math.min(48, state.panDeg - dx * 0.22));
+  drawPlanCone(ROOMS[state.roomIdx]);
+  renderScene();
+});
+simCanvas.addEventListener('pointerup', () => { dragging = false; });
+simCanvas.addEventListener('pointercancel', () => { dragging = false; });
+
 function toggleFs(){
-  if (document.fullscreenElement || view.classList.contains('fs-fallback')){
+  if (document.fullscreenElement || viewEl.classList.contains('fs-fallback')){
     if (document.fullscreenElement) document.exitFullscreen();
-    view.classList.remove('fs-fallback');
-  } else if (view.requestFullscreen){
-    view.requestFullscreen().catch(()=> view.classList.add('fs-fallback'));
+    viewEl.classList.remove('fs-fallback');
+  } else if (viewEl.requestFullscreen){
+    viewEl.requestFullscreen().catch(() => viewEl.classList.add('fs-fallback'));
   } else {
-    view.classList.add('fs-fallback');
+    viewEl.classList.add('fs-fallback');
   }
+  setTimeout(() => { resizeCanvas(); renderScene(); }, 120);
 }
-$('#fsBtn').addEventListener('click', e=>{ e.stopPropagation(); toggleFs(); });
-view.addEventListener('dblclick', toggleFs);
-document.addEventListener('fullscreenchange', ()=>{
-  if (!document.fullscreenElement) view.classList.remove('fs-fallback');
-});
+$('#fsBtn').addEventListener('click', toggleFs);
+document.addEventListener('fullscreenchange', () => setTimeout(() => { resizeCanvas(); renderScene(); }, 100));
 
-/* keyboard */
-document.addEventListener('keydown', e=>{
-  if (e.key === 'ArrowRight'){ e.preventDefault(); select(current+1); }
-  else if (e.key === 'ArrowLeft'){ e.preventDefault(); select(current-1); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight'){ e.preventDefault(); selectRoom(state.roomIdx + 1); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); selectRoom(state.roomIdx - 1); }
   else if (e.key === 'f' || e.key === 'F'){ e.preventDefault(); toggleFs(); }
-  else if (e.key === 'Escape'){ view.classList.remove('fs-fallback'); }
-  else if (/^[1-8]$/.test(e.key)){ select(Number(e.key)-1); }
+  else if (e.key === 'Escape'){ viewEl.classList.remove('fs-fallback'); }
+  else if (/^[1-8]$/.test(e.key)){ selectRoom(Number(e.key) - 1); }
 });
 
-/* swipe */
-let tx = null;
-view.addEventListener('touchstart', e=>{ tx = e.changedTouches[0].clientX; }, {passive:true});
-view.addEventListener('touchend', e=>{
-  if (tx === null) return;
-  const dx = e.changedTouches[0].clientX - tx; tx = null;
-  if (Math.abs(dx) > 45) select(current + (dx < 0 ? 1 : -1));
-}, {passive:true});
+window.addEventListener('resize', () => { resizeCanvas(); renderScene(); });
 
-/* preload */
-ROOMS.forEach(r=>{ const im = new Image(); im.src = './assets/room-'+r.id+'.jpg'; });
-
-/* start */
-const fromHash = ROOMS.findIndex(r=> '#'+r.id === location.hash);
-select(fromHash >= 0 ? fromHash : 0, {silent:true});
+resizeCanvas();
+updateUI();
 
 /* 홈 화면 설치·오프라인 보기를 위한 서비스 워커 */
 if('serviceWorker' in navigator){
