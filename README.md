@@ -26,8 +26,15 @@ assets/room-01.jpg … 08   공간별 실사 인테리어 이미지 (01 현관 �
 
 ## 배포 (GitHub Pages)
 
-`main` 브랜치 루트(`/`)를 GitHub Pages 소스로 지정해
-`https://wjoehasa-eng.github.io/adelstar-59a/` 에서 열립니다. `index.html`은 상대경로 `./assets/...`만 사용하므로 하위 경로 배포에서도 그대로 동작합니다.
+GitHub Pages 소스는 **`gh-pages` 브랜치 루트(`/`)** 이고, 주소는 `https://wjoehasa-eng.github.io/adelstar-59a/` 입니다.
+`main`에만 푸시하면 라이브는 바뀌지 않으므로, 반드시 두 브랜치를 같이 올립니다.
+
+```
+git push origin main
+git push origin main:gh-pages
+```
+
+`index.html`은 상대경로 `./assets/...`만 사용하므로 하위 경로 배포에서도 그대로 동작합니다.
 
 ## 참고
 
