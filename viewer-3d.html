@@ -1153,6 +1153,16 @@
     });
     /* 작은 화면에서는 창틀을 걷어 창밖 풍경이 가리지 않도록 (필요하면 버튼으로 다시 켜기) */
     document.getElementById('btnFrame').click();
+
+    /* iframe에 포커스가 있어도 페이지의 ←/→ 공간 이동·F 전체화면이 되도록 부모에 전달 */
+    document.addEventListener('keydown', e => {
+      const k = e.key;
+      if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'f' && k !== 'F') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const type = k === 'ArrowLeft' ? 'v3d-prev' : k === 'ArrowRight' ? 'v3d-next' : 'v3d-fs';
+      try { parent.postMessage({ type }, '*'); } catch (err) {}
+    }, true);
   }
 })(await import('./assets/three.module.min.js').catch(() => null));
 </script>
