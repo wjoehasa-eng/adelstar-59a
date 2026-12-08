@@ -1,13 +1,15 @@
 /* 디에이치 아델스타 59A 평면도 뷰어 서비스 워커
    - 범위: /adelstar-59a/
-   - 껍데기(index·manifest·아이콘·평면도)는 미리 캐시하고,
+   - 껍데기(index·3D 뷰어·three.js·manifest·아이콘·평면도)는 미리 캐시하고,
      방 사진은 한 번 본 것만 캐시에 담아 오프라인에서도 다시 보이게 합니다.
    - 온라인일 때는 network-first — 고친 파일이 바로 반영됩니다. */
-const CACHE = 'adelstar-59a-v2-101601';
+const CACHE = 'adelstar-59a-v3-3d';
 const SCOPE_PATH = new URL('./', self.location).pathname;
 const SHELL = [
   './',
   './index.html',
+  './viewer-3d.html',
+  './assets/three.module.min.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

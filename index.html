@@ -145,6 +145,30 @@
   .view.photo-mode img#viewImg{display:block}
   .view.photo-mode .sim-hud{display:none}
 
+  /* 거실(06) 3D 뷰어: iframe으로 viewer-3d.html을 같은 자리에 겹쳐 띄웁니다 */
+  .view iframe#view3d{
+    position:absolute; inset:0; width:100%; height:100%; border:0; display:none;
+    z-index:2; background:#0e1218; color-scheme:dark;
+  }
+  .view.mode-3d iframe#view3d{display:block}
+  .view.mode-3d canvas#simCanvas{display:none}
+  .view.mode-3d .sim-hud{display:none}
+  .view.mode-3d #labelToggleBtn{display:none}
+  .view.photo-mode iframe#view3d{display:none}
+  .view3d-loading{
+    position:absolute; inset:0; z-index:3; display:none;
+    flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    background:linear-gradient(180deg,#101620,#171f29);
+    color:rgba(244,240,232,.8); font-size:12px; letter-spacing:.02em; pointer-events:none;
+  }
+  .view.mode-3d.loading .view3d-loading{display:flex}
+  .view.mode-3d.loading .view3d-loading::before{
+    content:""; width:22px; height:22px; border-radius:50%;
+    border:2px solid rgba(214,169,108,.28); border-top-color:var(--accent);
+    animation:v3dspin .9s linear infinite;
+  }
+  @keyframes v3dspin{to{transform:rotate(360deg)}}
+
   .photo-empty{
     display:none; position:absolute; inset:0; place-items:center; text-align:center;
     padding:24px; color:rgba(255,255,255,.82); font-size:13px; line-height:1.6;
@@ -196,6 +220,8 @@
     background:var(--card); border:1px solid var(--line); border-radius:16px;
     padding:10px 14px; display:flex; flex-direction:column; gap:8px; flex:none;
   }
+  /* 3D 모드에서는 2D 조망 보정값이 적용되지 않으므로 패널을 감춥니다 */
+  .viewwrap.mode-3d .calib{display:none}
   .calib-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
   .calib-title{font-size:11.5px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:6px}
   .calib-title .tag{font-size:10px; font-weight:600; color:var(--accent-dark); background:var(--accent-soft); padding:2px 7px; border-radius:999px}
@@ -271,6 +297,8 @@
     main{grid-template-columns:minmax(0,1fr)}
     .stage-inner{max-height:42vh}
     .view{aspect-ratio:16/10; min-height:280px}
+    /* 거실 3D 뷰어는 폰에서 손가락으로 돌려보기 좋게 높이를 확보 */
+    .view.mode-3d{aspect-ratio:auto; height:clamp(320px, 56vh, 520px); min-height:0}
     .calib-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
     .timeline{display:flex; overflow-x:auto; gap:4px; padding-bottom:4px}
     .tl{flex:0 0 auto; min-width:82px}
@@ -286,6 +314,9 @@
     .view-badge{align-self:flex-start; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10.5px; padding:4px 10px}
     .view-actions{flex-wrap:wrap; gap:5px; justify-content:flex-start}
     .pill-btn{flex:0 0 auto; white-space:nowrap; font-size:10px; padding:4px 9px}
+    /* 3D 모드에서는 세대 배지를 감춰 장면 높이를 벌어줍니다(정보는 아래 카드에 있음) */
+    .view.mode-3d .view-badge{display:none}
+    .view.mode-3d .view-actions{flex-wrap:nowrap}
   }
 </style>
 </head>
@@ -386,6 +417,10 @@
       <figure class="view" id="view">
         <canvas id="simCanvas" aria-label="101동 601호 창밖 실측 지형 조망 시뮬레이션"></canvas>
         <img id="viewImg" src="" alt="인테리어 참고 이미지">
+        <!-- 거실(06) · 실측 조망 모드에서 2D 캔버스 대신 표시되는 3D 뷰어 -->
+        <iframe id="view3d" title="101동 601호 거실 3D 실측 조망 뷰어" loading="lazy"
+                allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+        <div class="view3d-loading" id="view3dLoading"><span>3D 조망을 불러오는 중…</span></div>
         <div class="photo-empty">
           <div>
             <b>./assets/room-XX.jpg 인테리어 이미지가 현재 폴더에 없습니다.</b><br>
@@ -1187,6 +1222,25 @@ function renderRadar(){
  * ============================================================================ */
 const pinsEl = $('#pins'), timelineEl = $('#timeline'), coneG = $('#coneG'), coneGrad = $('#coneGrad');
 const viewEl = $('#view'), viewImg = $('#viewImg'), stageInner = $('#stageInner'), planImg = $('#planImg');
+const viewwrapEl = document.querySelector('.viewwrap'), view3d = $('#view3d');
+let view3dStarted = false, view3dOn = false;
+
+/* 거실(06) + 실측 조망일 때만 3D 뷰어를 띄우고, 나머지는 기존 2D 조망·사진 그대로 둡니다. */
+function syncView3d(){
+  const use3d = ROOMS[state.roomIdx].id === '06' && !state.photoMode;
+  if (use3d && !view3dStarted){
+    view3dStarted = true;
+    viewEl.classList.add('loading');
+    view3d.src = './viewer-3d.html?embed=1';
+  }
+  viewEl.classList.toggle('mode-3d', use3d);
+  viewwrapEl.classList.toggle('mode-3d', use3d);
+  /* 3D에서 돌아올 때 캔버스 크기가 낡지 않게 다시 맞춥니다. */
+  if (view3dOn && !use3d) requestAnimationFrame(() => { resizeCanvas(); renderScene(); });
+  view3dOn = use3d;
+}
+
+view3d.addEventListener('load', () => viewEl.classList.remove('loading'));
 
 if (planImg.complete && planImg.naturalWidth === 0){
   stageInner.classList.add('use-fallback');
@@ -1266,6 +1320,7 @@ function updateUI(){
 
   viewEl.classList.remove('photo-missing');
   viewImg.src = `./assets/room-${r.id}.jpg`;
+  syncView3d();
 
   drawPlanCone(r);
   renderScene();
@@ -1311,6 +1366,7 @@ $('#modeSimBtn').addEventListener('click', () => {
   viewEl.classList.remove('photo-mode');
   $('#modeSimBtn').classList.add('active');
   $('#modePhotoBtn').classList.remove('active');
+  syncView3d();
   resizeCanvas(); renderScene();
 });
 $('#modePhotoBtn').addEventListener('click', () => {
@@ -1318,6 +1374,7 @@ $('#modePhotoBtn').addEventListener('click', () => {
   viewEl.classList.add('photo-mode');
   $('#modePhotoBtn').classList.add('active');
   $('#modeSimBtn').classList.remove('active');
+  syncView3d();
 });
 
 $('#labelToggleBtn').addEventListener('click', e => {

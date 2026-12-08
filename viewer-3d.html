@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>디에이치 아델스타 101동 601호 · 3D 거실 실측 조망 뷰어</title>
+<meta name="description" content="디에이치 아델스타 101동 601호(6층·59A) 용말어린이공원 정면 조망 및 단지 조경 3D WebGL 시뮬레이터">
+<script>if (location.search.indexOf('embed') > -1) document.documentElement.className += ' embed';</script>
+<style>
+  :root{
+    --bg:#0e1218;
+    --panel:rgba(16,20,27,.82);
+    --panel-border:rgba(255,255,255,.14);
+    --ink:#f4f0e8;
+    --muted:rgba(244,240,232,.66);
+    --accent:#d6a96c;
+    --accent-bg:rgba(214,169,108,.18);
+    --sans:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased}
+
+  #canvasWrap{position:fixed; inset:0; width:100%; height:100%; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none}
+  #canvasWrap:active{cursor:grabbing}
+  #canvasWrap canvas{display:block; width:100%; height:100%}
+
+  /* 3D Projected Labels */
+  #labelsLayer{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:4}
+  .lbl{
+    position:absolute; transform:translate(-50%,-100%);
+    background:rgba(14,18,24,.78); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(214,169,108,.5); border-radius:8px;
+    padding:4px 9px; white-space:nowrap; transition:opacity .15s;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .lbl b{display:block; font-size:11.5px; font-weight:650; color:#fbf7ef; letter-spacing:-.01em}
+  .lbl span{display:block; font-size:10px; color:rgba(244,240,232,.72); margin-top:1px}
+  .lbl::after{
+    content:""; position:absolute; left:50%; top:100%; transform:translateX(-50%);
+    width:1px; height:14px; background:linear-gradient(to bottom, rgba(214,169,108,.85), rgba(214,169,108,0));
+  }
+  .lbl.far{border-color:rgba(154,208,255,.45)}
+  .lbl.far::after{background:linear-gradient(to bottom, rgba(154,208,255,.75), rgba(154,208,255,0))}
+  .lbl.park{border-color:rgba(134,218,148,.55)}
+  .lbl.park::after{background:linear-gradient(to bottom, rgba(134,218,148,.85), rgba(134,218,148,0))}
+
+  /* Top Header HUD */
+  .hud-top{
+    position:fixed; top:14px; left:14px; right:14px; z-index:10;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px; pointer-events:none;
+  }
+  .hud-top > *{pointer-events:auto}
+  .brand-card{
+    background:var(--panel); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--panel-border); border-radius:16px; padding:11px 15px;
+    box-shadow:0 12px 32px rgba(0,0,0,.35); max-width:460px;
+  }
+  .brand-row{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+  .mark{
+    width:26px; height:26px; border-radius:7px; background:var(--accent); color:#1a140d;
+    display:grid; place-items:center; font-weight:800; font-size:13px; flex:none;
+  }
+  .brand-card h1{margin:0; font-size:14.5px; font-weight:700; letter-spacing:-.01em}
+  .pill{
+    font-size:10.5px; font-weight:700; color:#1c150c; background:var(--accent);
+    padding:2px 8px; border-radius:999px;
+  }
+  .brand-sub{margin:5px 0 0; font-size:11px; color:var(--muted); line-height:1.45}
+
+  .top-actions{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+  .btn{
+    background:var(--panel); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    color:var(--ink); border:1px solid var(--panel-border); border-radius:999px;
+    padding:7px 13px; font-family:var(--sans); font-size:11.5px; font-weight:600;
+    cursor:pointer; transition:all .18s; box-shadow:0 6px 18px rgba(0,0,0,.25);
+  }
+  .btn:hover{border-color:rgba(255,255,255,.35); background:rgba(28,34,44,.9)}
+  .btn.active{background:var(--accent); color:#1a140d; border-color:var(--accent)}
+
+  /* Bottom Control Dock */
+  .hud-bottom{
+    position:fixed; left:14px; right:14px; bottom:14px; z-index:10;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:12px; pointer-events:none;
+  }
+  .hud-bottom > *{pointer-events:auto}
+
+  .dock{
+    background:var(--panel); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--panel-border); border-radius:18px; padding:12px 14px;
+    display:flex; flex-direction:column; gap:10px; max-width:740px; width:100%;
+    box-shadow:0 16px 40px rgba(0,0,0,.42);
+  }
+  .dock-row{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .seg-group{display:flex; gap:5px; flex-wrap:wrap}
+  .seg{
+    background:rgba(255,255,255,.07); color:var(--ink); border:1px solid rgba(255,255,255,.12);
+    border-radius:999px; padding:5px 11px; font-family:var(--sans); font-size:11px; font-weight:550;
+    cursor:pointer; transition:all .15s;
+  }
+  .seg:hover{background:rgba(255,255,255,.15)}
+  .seg.active{background:var(--accent); color:#1b140c; border-color:var(--accent); font-weight:700}
+
+  .sliders{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px}
+  .ctrl{display:flex; flex-direction:column; gap:4px}
+  .ctrl label{display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted)}
+  .ctrl label b{color:var(--ink); font-variant-numeric:tabular-nums}
+  .ctrl input[type=range]{width:100%; accent-color:var(--accent); margin:0; cursor:pointer}
+
+  .note-bar{
+    font-size:11px; color:var(--muted); border-top:1px solid rgba(255,255,255,.09);
+    padding-top:7px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  }
+  .note-bar b{color:var(--ink); font-weight:600}
+
+  /* Minimap (Matches Naver Map 21562.jpg layout) */
+  .minimap-card{
+    background:var(--panel); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--panel-border); border-radius:18px; padding:8px;
+    width:184px; flex:none; box-shadow:0 16px 40px rgba(0,0,0,.42);
+  }
+  .minimap-head{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:10px; color:var(--muted); padding:0 4px 5px;
+  }
+  .minimap-head b{color:var(--accent)}
+  #miniCanvas{display:block; width:166px; height:166px; border-radius:12px; background:#141a22}
+
+  /* ---------- 임베드 모드: index.html 거실 탭의 iframe 안에서 ---------- */
+  html.embed .brand-card{display:none}
+  html.embed .hud-top{top:0; left:0; right:0}
+  html.embed .top-actions{display:none}
+  html.embed .minimap-card{display:none}
+  html.embed .sliders{display:none}
+  html.embed .note-bar{display:none}
+  html.embed .hud-bottom{left:8px; right:8px; bottom:8px}
+  html.embed .dock{max-width:none; padding:7px 9px; gap:6px; border-radius:14px}
+  html.embed .dock-row{gap:6px; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none}
+  html.embed .dock-row::-webkit-scrollbar{display:none}
+  html.embed .seg-group{gap:5px; flex-wrap:nowrap; flex:0 0 auto}
+  html.embed .seg{font-size:10.5px; padding:4px 9px; white-space:nowrap}
+  html.embed .btn{font-size:10.5px; padding:5px 10px; box-shadow:none; white-space:nowrap}
+  html.embed .lbl{padding:3px 7px}
+  html.embed .lbl b{font-size:10.5px}
+  html.embed .lbl span{font-size:9px}
+  html.embed .lbl::after{height:10px}
+  @media (max-width: 600px){
+    html.embed .hud-bottom{left:6px; right:6px; bottom:6px; flex-direction:row; align-items:flex-end}
+    html.embed .dock{padding:6px 7px; gap:5px; border-radius:12px}
+    html.embed .dock-row{gap:4px}
+    html.embed .seg{font-size:10px; padding:3.5px 8px}
+    html.embed .btn{font-size:10px; padding:4px 8px}
+    html.embed .lbl b{font-size:10px}
+    html.embed .lbl span{display:none}
+  }
+
+  /* Offline / Error Banner */
+  #fallbackMsg{
+    display:none; position:fixed; inset:0; z-index:99; background:#10141b;
+    place-items:center; text-align:center; padding:24px; color:#f4f0e8;
+  }
+  #fallbackMsg .box{max-width:440px; background:#1a212d; border:1px solid rgba(255,255,255,.15); border-radius:16px; padding:24px}
+
+  @media (max-width: 860px){
+    .sliders{grid-template-columns:1fr 1fr}
+    .minimap-card{width:136px; padding:6px}
+    #miniCanvas{width:122px; height:122px}
+    .brand-sub{display:none}
+  }
+  @media (max-width: 600px){
+    .hud-bottom{flex-direction:column-reverse; align-items:stretch}
+    .minimap-card{align-self:flex-end; width:124px}
+    #miniCanvas{width:110px; height:110px}
+    .sliders{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div id="canvasWrap"></div>
+<div id="labelsLayer"></div>
+
+<div class="hud-top">
+  <div class="brand-card">
+    <div class="brand-row">
+      <div class="mark">H</div>
+      <h1>디에이치 아델스타 <span class="pill">101동 601호 · 6층 3D</span></h1>
+    </div>
+    <p class="brand-sub" id="viewSummary">
+      거실 정면: <b>배드민턴장 · 순환산책로 → 매헌로3길 저층상가 너머 용말어린이공원 · 양재 스카이라인</b> (정면 동간 막힘 없음)
+    </p>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn active" id="btnLabels" type="button">지명 라벨 ON</button>
+    <button class="btn active" id="btnFrame" type="button">거실 창틀 ON</button>
+    <button class="btn" id="btnFs" type="button">전체화면</button>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="dock">
+    <div class="dock-row">
+      <div class="seg-group" id="camPresets">
+        <button class="seg active" data-cam="front">거실 정면 (용말공원)</button>
+        <button class="seg" data-cam="down">아래 조경 (배드민턴장·산책로)</button>
+        <button class="seg" data-cam="left">좌측 (소공원·보건환경연구원)</button>
+        <button class="seg" data-cam="right">우측 (어린이놀이터·102동)</button>
+      </div>
+      <div class="seg-group" id="timePresets">
+        <button class="seg" data-time="morning">아침</button>
+        <button class="seg active" data-time="day">낮</button>
+        <button class="seg" data-time="sunset">노을</button>
+        <button class="seg" data-time="night">야경</button>
+      </div>
+    </div>
+
+    <div class="sliders">
+      <div class="ctrl">
+        <label><span>6층 눈높이 (단차·필로티 반영)</span><b id="valHeight">18.5 m</b></label>
+        <input type="range" id="rngHeight" min="15" max="24" step="0.5" value="18.5">
+      </div>
+      <div class="ctrl">
+        <label><span>시야 화각 (광각 ↔ 망원)</span><b id="valFov">62°</b></label>
+        <input type="range" id="rngFov" min="36" max="82" step="1" value="62">
+      </div>
+      <div class="ctrl">
+        <label><span>용말공원 너머 건물 높이 보정</span><b id="valFarH">100%</b></label>
+        <input type="range" id="rngFarH" min="70" max="140" step="5" value="100">
+      </div>
+    </div>
+
+    <div class="note-bar">
+      <span><b>조작:</b> 마우스 드래그(3D 시선 회전) · 휠(줌) · 숫자키 1~4(시점 전환)</span>
+      <span id="angleReadout">시선: 정면 0° · 고도 -4°</span>
+    </div>
+  </div>
+
+  <div class="minimap-card">
+    <div class="minimap-head">
+      <span>단지 배치 미니맵</span>
+      <b>101동 기준</b>
+    </div>
+    <canvas id="miniCanvas" width="332" height="332"></canvas>
+  </div>
+</div>
+
+<div id="fallbackMsg">
+  <div class="box">
+    <h3>3D 엔진(Three.js)을 불러오지 못했습니다</h3>
+    <p style="font-size:13px; color:#b8c0cc; line-height:1.6">
+      잠시 후 새로고침하거나, 인테리어 사진 모드로 이 공간을 확인해 주세요.
+    </p>
+  </div>
+</div>
+
+<script type="module">
+(function(THREE){
+  if (!THREE){
+    document.getElementById('fallbackMsg').style.display = 'grid';
+    return;
+  }
+
+  /* =========================================================================
+   * 1. 기본 3D 씬 · 카메라 · 렌더러 설정
+   *    좌표계 (네이버 지도 21562.jpg 기준 1m = 1 unit):
+   *    - 원점 (0, 0, 0): 디에이치 아델스타 101동 601호 거실 전면 창 중앙
+   *    - -Z (정면): 배드민턴장 → 매헌로3길(모터피트) → 용말어린이공원 → 매헌로·양재동 스카이라인
+   *    - -X (좌측): 소공원 → 서울시보건환경연구원 (정면과 약 80~95° 분리!)
+   *    - +X (우측): 어린이놀이터 → 102동 (정면 시야 가리지 않고 우측 배치)
+   * ========================================================================= */
+  const wrap = document.getElementById('canvasWrap');
+  const scene = new THREE.Scene();
+
+  const EMBED = document.documentElement.classList.contains('embed');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, EMBED ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  wrap.appendChild(renderer.domElement);
+
+  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4500);
+
+  const state = {
+    eyeHeight: 18.5,
+    fov: 62,
+    yaw: 0,           // 0 = 정면(-Z, 용말공원), + = 좌측(-X, 소공원/보건환경연구원), - = 우측(+X, 놀이터/102동)
+    pitch: -5,        // 도 (음수 = 아래 내려다봄)
+    targetYaw: 0,
+    targetPitch: -5,
+    farScale: 1.0,
+    timeMode: 'day',
+    showLabels: true,
+    showFrame: true
+  };
+
+  /* =========================================================================
+   * 2. 절차적 고해상도 텍스처 생성기 (건물 커튼월, 상가, 배드민턴 코트, 도로)
+   * ========================================================================= */
+  function makeBuildingTexture(opts){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = opts.wall || '#cfc9bf';
+    g.fillRect(0, 0, c.width, c.height);
+
+    const cols = opts.cols || 6;
+    const rows = opts.rows || 14;
+    const padX = opts.padX || 8;
+    const padY = opts.padY || 8;
+    const cw = (c.width - padX * 2) / cols;
+    const rh = (c.height - padY * 2) / rows;
+
+    for (let r = 0; r < rows; r++){
+      for (let col = 0; col < cols; col++){
+        const x = padX + col * cw + 3;
+        const y = padY + r * rh + 4;
+        const w = cw - 6;
+        const h = rh - 8;
+        if (opts.curtainWall){
+          g.fillStyle = (col % 2 === 0) ? '#3d546a' : '#4a647c';
+          g.fillRect(x - 1, y - 2, w + 2, h + 4);
+          g.fillStyle = 'rgba(215,235,250,0.22)';
+          g.fillRect(x, y, w * 0.45, h);
+        } else {
+          g.fillStyle = opts.win || '#485b6d';
+          g.fillRect(x, y, w, h);
+          g.fillStyle = 'rgba(255,255,255,0.16)';
+          g.fillRect(x, y, w, h * 0.35);
+        }
+      }
+      if (opts.curtainWall){
+        g.fillStyle = 'rgba(30,36,44,0.45)';
+        g.fillRect(0, padY + r * rh, c.width, 2);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeEmissiveTexture(cols, rows, density){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, c.width, c.height);
+    const cw = (c.width - 16) / cols;
+    const rh = (c.height - 16) / rows;
+    for (let r = 0; r < rows; r++){
+      for (let col = 0; col < cols; col++){
+        const seed = Math.sin(r * 12.9898 + col * 78.233) * 43758.5453;
+        const frac = seed - Math.floor(seed);
+        if (frac < density){
+          g.fillStyle = frac < density * 0.5 ? '#ffd89b' : '#ffe9be';
+          g.fillRect(8 + col * cw + 4, 8 + r * rh + 5, cw - 8, rh - 10);
+        }
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function makeBadmintonTexture(){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    // 친환경 우레탄 그린 코트
+    g.fillStyle = '#3c7a57';
+    g.fillRect(0, 0, 512, 512);
+    // 2개 코트
+    g.strokeStyle = '#f3f6f4';
+    g.lineWidth = 4;
+    [70, 275].forEach(ox => {
+      g.fillStyle = '#2f6a4b';
+      g.fillRect(ox, 60, 165, 392);
+      g.strokeRect(ox, 60, 165, 392);
+      g.strokeRect(ox + 16, 60, 133, 392);
+      g.beginPath();
+      g.moveTo(ox, 256); g.lineTo(ox + 165, 256);
+      g.moveTo(ox, 200); g.lineTo(ox + 165, 200);
+      g.moveTo(ox, 312); g.lineTo(ox + 165, 312);
+      g.moveTo(ox + 82.5, 60); g.lineTo(ox + 82.5, 200);
+      g.moveTo(ox + 82.5, 312); g.lineTo(ox + 82.5, 452);
+      g.stroke();
+    });
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeRoadTexture(){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#3f444a';
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#d9b54a';
+    g.fillRect(124, 0, 3, 256);
+    g.fillRect(130, 0, 3, 256);
+    g.fillStyle = 'rgba(255,255,255,0.65)';
+    g.fillRect(10, 0, 4, 256);
+    g.fillRect(242, 0, 4, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 24);
+    return tex;
+  }
+
+  const texDH = makeBuildingTexture({ wall:'#cbc6bc', cols:8, rows:18, curtainWall:true });
+  const texDHNight = makeEmissiveTexture(8, 18, 0.34);
+  const texShop = makeBuildingTexture({ wall:'#d6cfc4', cols:5, rows:4, win:'#4c5f70' });
+  const texShopNight = makeEmissiveTexture(5, 4, 0.45);
+  const texMid = makeBuildingTexture({ wall:'#c2c7cc', cols:6, rows:8, win:'#3e5469', curtainWall:true });
+  const texMidNight = makeEmissiveTexture(6, 8, 0.38);
+  const texOffice = makeBuildingTexture({ wall:'#6c7e90', cols:10, rows:20, curtainWall:true });
+  const texOfficeNight = makeEmissiveTexture(10, 20, 0.42);
+  const texPublic = makeBuildingTexture({ wall:'#c9c4b8', cols:10, rows:5, win:'#4c6072' });
+  const texPublicNight = makeEmissiveTexture(10, 5, 0.25);
+
+  const nightMaterials = [];
+
+  /* =========================================================================
+   * 3. 조명 & 하늘 돔
+   * ========================================================================= */
+  const hemiLight = new THREE.HemisphereLight(0xdbeeff, 0x4b5c44, 0.85);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.35);
+  sunLight.position.set(160, 240, 120);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 20;
+  sunLight.shadow.camera.far = 900;
+  const sc = 260;
+  sunLight.shadow.camera.left = -sc; sunLight.shadow.camera.right = sc;
+  sunLight.shadow.camera.top = sc; sunLight.shadow.camera.bottom = -sc;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  // 하늘 그라데이션 셰이더 돔
+  const skyUniforms = {
+    topColor: { value: new THREE.Color(0x3a76b8) },
+    midColor: { value: new THREE.Color(0x8bbde2) },
+    bottomColor: { value: new THREE.Color(0xe2ecf3) }
+  };
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms: skyUniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main(){
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 midColor;
+      uniform vec3 bottomColor;
+      varying vec3 vWorldPos;
+      void main(){
+        float h = normalize(vWorldPos).y;
+        vec3 col = mix(bottomColor, midColor, smoothstep(0.0, 0.22, max(h, 0.0)));
+        col = mix(col, topColor, smoothstep(0.20, 0.72, max(h, 0.0)));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(3200, 32, 20), skyMat);
+  scene.add(skyDome);
+  scene.fog = new THREE.FogExp2(0xdce7f0, 0.00048);
+
+  /* =========================================================================
+   * 4. 헬퍼: 나무, 건물, 조경 요소 생성
+   * ========================================================================= */
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4636, roughness: 0.9 });
+  const leafMats = [
+    new THREE.MeshStandardMaterial({ color: 0x3b693c, roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ color: 0x4c7c45, roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ color: 0x2f5834, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: 0x628c4e, roughness: 0.82 })
+  ];
+
+  function addTree(x, z, scale = 1, type = 'deciduous'){
+    const g = new THREE.Group();
+    const h = (type === 'pine' ? 8.5 : 7.0) * scale;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.36 * scale, h * 0.45, 7), trunkMat);
+    trunk.position.y = h * 0.22;
+    trunk.castShadow = true;
+    g.add(trunk);
+
+    const mat = leafMats[Math.abs(Math.floor(x * 7 + z * 13)) % leafMats.length];
+    if (type === 'pine'){
+      for (let i = 0; i < 3; i++){
+        const cone = new THREE.Mesh(new THREE.ConeGeometry((2.4 - i * 0.5) * scale, 2.8 * scale, 8), leafMats[2]);
+        cone.position.y = h * 0.45 + i * 1.6 * scale;
+        cone.castShadow = true;
+        g.add(cone);
+      }
+    } else {
+      const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6 * scale, 1), mat);
+      crown.position.y = h * 0.65;
+      crown.scale.set(1.1, 0.92, 1.05);
+      crown.castShadow = true;
+      crown.receiveShadow = true;
+      g.add(crown);
+      const sub = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7 * scale, 1), mat);
+      sub.position.set(1.1 * scale, h * 0.56, 0.7 * scale);
+      g.add(sub);
+    }
+    g.position.set(x, 0, z);
+    scene.add(g);
+  }
+
+  const scalableFarBuildings = [];
+
+  function addBuilding(cfg){
+    const mat = new THREE.MeshStandardMaterial({
+      map: cfg.tex,
+      emissive: new THREE.Color(0xffdfa8),
+      emissiveMap: cfg.nightTex,
+      emissiveIntensity: 0.0,
+      roughness: cfg.curtain ? 0.35 : 0.75,
+      metalness: cfg.curtain ? 0.25 : 0.05
+    });
+    nightMaterials.push(mat);
+
+    const roofMat = new THREE.MeshStandardMaterial({ color: cfg.roof || 0x73787e, roughness: 0.85 });
+    const geo = new THREE.BoxGeometry(cfg.w, cfg.h, cfg.d);
+    const mesh = new THREE.Mesh(geo, [mat, mat, roofMat, roofMat, mat, mat]);
+    mesh.position.set(cfg.x, cfg.h / 2, cfg.z);
+    if (cfg.rotY) mesh.rotation.y = cfg.rotY;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+
+    // 옥상 파라펫/구조물
+    if (cfg.h >= 12){
+      const core = new THREE.Mesh(
+        new THREE.BoxGeometry(cfg.w * 0.35, Math.min(3.5, cfg.h * 0.12), cfg.d * 0.35),
+        roofMat
+      );
+      core.position.set(cfg.x, cfg.h + Math.min(1.75, cfg.h * 0.06), cfg.z);
+      if (cfg.rotY) core.rotation.y = cfg.rotY;
+      scene.add(core);
+    }
+
+    if (cfg.isFarScalable){
+      scalableFarBuildings.push({ mesh, baseH: cfg.h });
+    }
+    return mesh;
+  }
+
+  /* =========================================================================
+   * 5. 대지, 도로, 디에이치 아델스타 단지 조경 (실측 배치 반영)
+   * ========================================================================= */
+  // 기본 대지
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(4000, 4000),
+    new THREE.MeshStandardMaterial({ color: 0x75856c, roughness: 0.95 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // 아델스타 단지 석재 포장 기단 베이스 (101동~102동 사이)
+  const complexDeck = new THREE.Mesh(
+    new THREE.PlaneGeometry(170, 125),
+    new THREE.MeshStandardMaterial({ color: 0xc8c3b8, roughness: 0.85 })
+  );
+  complexDeck.rotation.x = -Math.PI / 2;
+  complexDeck.position.set(30, 0.06, -5);
+  complexDeck.receiveShadow = true;
+  scene.add(complexDeck);
+
+  // 1.5km 순환산책로 (4가지 테마 순환 보행로 — 101동 전면~우측~좌측 연결)
+  const pathMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 0.8 });
+  const mainPath = new THREE.Mesh(new THREE.PlaneGeometry(145, 5.5), pathMat);
+  mainPath.rotation.x = -Math.PI / 2;
+  mainPath.position.set(18, 0.10, -14);
+  scene.add(mainPath);
+
+  const sidePath = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 85), pathMat);
+  sidePath.rotation.x = -Math.PI / 2;
+  sidePath.position.set(-18, 0.10, -12);
+  scene.add(sidePath);
+
+  // 디에이치 시그니처 수경(워터가든 / 거울연못) — 101동 전면 산책로 옆
+  const waterMat = new THREE.MeshStandardMaterial({
+    color: 0x3b6d82, roughness: 0.12, metalness: 0.35
+  });
+  const waterPool = new THREE.Mesh(new THREE.PlaneGeometry(24, 7.5), waterMat);
+  waterPool.rotation.x = -Math.PI / 2;
+  waterPool.position.set(16, 0.12, -22);
+  scene.add(waterPool);
+
+  // 석재 연못 테두리 & 티하우스 파고라
+  const borderMat = new THREE.MeshStandardMaterial({ color: 0x5c5954, roughness: 0.7 });
+  const pergolaTop = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 5), borderMat);
+  pergolaTop.position.set(29, 3.4, -22);
+  pergolaTop.castShadow = true;
+  scene.add(pergolaTop);
+  [[-3.6,-2.1],[3.6,-2.1],[-3.6,2.1],[3.6,2.1]].forEach(([px,pz]) => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.4, 0.3), borderMat);
+    col.position.set(29 + px, 1.7, -22 + pz);
+    scene.add(col);
+  });
+
+  // ★ 101동 정면 바로 앞: 디에이치아델스타 배드민턴장 (21562.jpg 실측 위치)
+  const badCourt = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 18),
+    new THREE.MeshStandardMaterial({ map: makeBadmintonTexture(), roughness: 0.78 })
+  );
+  badCourt.rotation.x = -Math.PI / 2;
+  badCourt.position.set(4, 0.13, -38);
+  badCourt.receiveShadow = true;
+  scene.add(badCourt);
+
+  // 배드민턴장 외곽 슬림 펜스
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x2c3631, wireframe: true, transparent: true, opacity: 0.45 });
+  const fenceBack = new THREE.Mesh(new THREE.PlaneGeometry(24, 3.2), fenceMat);
+  fenceBack.position.set(4, 1.6, -47);
+  scene.add(fenceBack);
+
+  // ★ 101동 좌측: 소공원 (21562.jpg 실측 위치, 바로 인접)
+  const smallPark = new THREE.Mesh(
+    new THREE.PlaneGeometry(42, 62),
+    new THREE.MeshStandardMaterial({ color: 0x5d8b4e, roughness: 0.92 })
+  );
+  smallPark.rotation.x = -Math.PI / 2;
+  smallPark.position.set(-44, 0.09, -8);
+  smallPark.receiveShadow = true;
+  scene.add(smallPark);
+
+  // 소공원 교목 군락
+  [[-32,-26],[-46,-28],[-56,-18],[-36,-8],[-50,2],[-40,12],[-58,-4],[-30,6]].forEach(([x,z], i) => {
+    addTree(x, z, 0.95 + (i % 3) * 0.22, i % 2 === 0 ? 'pine' : 'deciduous');
+  });
+
+  // 101동 전면~배드민턴장 사이 조경수 (6층 아래로 내려다보이는 소나무·느티나무)
+  [[-14,-18],[-6,-22],[6,-16],[20,-12],[34,-14],[-12,-34],[22,-36],[32,-32],[-2,-49],[14,-50]].forEach(([x,z], i) => {
+    addTree(x, z, 0.85 + (i % 3) * 0.2, i % 3 === 0 ? 'pine' : 'deciduous');
+  });
+
+  // ★ 101동 우측: 어린이놀이터 + 102동 (정면을 가리지 않고 우측에 배치!)
+  const playGround = new THREE.Mesh(
+    new THREE.CircleGeometry(13, 28),
+    new THREE.MeshStandardMaterial({ color: 0xd4a472, roughness: 0.9 })
+  );
+  playGround.rotation.x = -Math.PI / 2;
+  playGround.position.set(36, 0.12, 4);
+  scene.add(playGround);
+  // 조합놀이대 실루엣
+  const playTower = new THREE.Mesh(new THREE.BoxGeometry(5, 4.2, 5), new THREE.MeshStandardMaterial({ color: 0xc97447 }));
+  playTower.position.set(36, 2.1, 4);
+  playTower.castShadow = true;
+  scene.add(playTower);
+
+  // 102동 (디에이치 하이엔드 커튼월룩 타워 — 101동 우측 대각선, 정면 완전 개방!)
+  addBuilding({
+    x: 78, z: -26, w: 46, h: 86, d: 18, rotY: 0.16,
+    tex: texDH, nightTex: texDHNight, curtain: true, roof: 0x3b4047
+  });
+  // 단지 안쪽 후면 동들 (103~105동 — 우측 멀리)
+  addBuilding({
+    x: 138, z: 18, w: 42, h: 92, d: 18, rotY: 0.1,
+    tex: texDH, nightTex: texDHNight, curtain: true, roof: 0x3b4047
+  });
+
+  /* =========================================================================
+   * 6. 매헌로3길 · 모터피트 저층상가 · 용말어린이공원 · 매헌로 변 건물군
+   *    (21562.jpg 배치 그대로: 정면은 2~4층 상가 → 6층에서 지붕 너머로 용말공원 조망!)
+   * ========================================================================= */
+  const roadTex = makeRoadTexture();
+  // 매헌로3길 (배드민턴장 너머 동서 방향 골목길)
+  const road1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 320), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 }));
+  road1.rotation.x = -Math.PI / 2;
+  road1.rotation.z = Math.PI / 2 - 0.18;
+  road1.position.set(-10, 0.08, -60);
+  scene.add(road1);
+
+  // 매헌로3길 변 저층 근린상가·모터피트 (2~4층, 높이 8~13m → 6층 눈높이 18.5m보다 낮음!)
+  const lowShops = [
+    { x: -58, z: -72, w: 18, h: 12, d: 14 }, // 공인중개사/한식뷔페 라인
+    { x: -34, z: -76, w: 16, h: 10.5, d: 13 },
+    { x: -8,  z: -80, w: 20, h: 9.5, d: 14 }, // 모터피트 (정면)
+    { x: 18,  z: -86, w: 18, h: 11.5, d: 14 },
+    { x: 42,  z: -92, w: 17, h: 12.5, d: 14 },
+    { x: 66,  z: -98, w: 18, h: 13.5, d: 15 }
+  ];
+  lowShops.forEach(s => addBuilding({
+    x: s.x, z: s.z, w: s.w, h: s.h, d: s.d, rotY: 0.18,
+    tex: texShop, nightTex: texShopNight, roof: 0x7e7a74
+  }));
+
+  // ★ 정면 중경: 용말어린이공원 (서울 서초구 양재동 218-3, 약 1,995㎡)
+  const yongmalPark = new THREE.Mesh(
+    new THREE.PlaneGeometry(54, 48),
+    new THREE.MeshStandardMaterial({ color: 0x518348, roughness: 0.92 })
+  );
+  yongmalPark.rotation.x = -Math.PI / 2;
+  yongmalPark.position.set(-12, 0.09, -124);
+  yongmalPark.receiveShadow = true;
+  scene.add(yongmalPark);
+
+  // 용말어린이공원 산책로 & 수목 (6층에서 초록 숲이 훤히 내려다보임)
+  const ymPath = new THREE.Mesh(new THREE.RingGeometry(9, 12, 24), pathMat);
+  ymPath.rotation.x = -Math.PI / 2;
+  ymPath.position.set(-12, 0.11, -124);
+  scene.add(ymPath);
+
+  [
+    [-32,-108],[-22,-112],[-8,-108],[6,-112],[-30,-124],[-2,-124],[10,-128],
+    [-28,-138],[-14,-140],[2,-138],[-18,-126],[12,-118]
+  ].forEach(([x,z], i) => addTree(x, z, 1.05 + (i % 3) * 0.2, i % 3 === 0 ? 'pine' : 'deciduous'));
+
+  // 용말공원 좌측: CU · NH농협은행 건물군 (4~6층, 높이 15~21m)
+  addBuilding({ x: -58, z: -116, w: 22, h: 17, d: 18, rotY: 0.12, tex: texMid, nightTex: texMidNight, isFarScalable: true });
+  addBuilding({ x: -78, z: -146, w: 26, h: 22, d: 20, rotY: 0.12, tex: texMid, nightTex: texMidNight, curtain: true, isFarScalable: true });
+
+  // 용말공원 뒤·우측: 매헌로 변 건물군 (맥앤티렉서스 · 태봉로/매헌로 5~9층 중층 빌딩)
+  const midBuildings = [
+    { x: -34, z: -178, w: 28, h: 24, d: 20 },
+    { x: 6,   z: -182, w: 32, h: 26, d: 22 }, // 맥앤티렉서스 방면
+    { x: 48,  z: -176, w: 28, h: 28, d: 20 },
+    { x: 88,  z: -168, w: 30, h: 25, d: 22 },
+    { x: -72, z: -190, w: 26, h: 23, d: 20 }
+  ];
+  midBuildings.forEach(b => addBuilding({
+    x: b.x, z: b.z, w: b.w, h: b.h, d: b.d, rotY: 0.16,
+    tex: texMid, nightTex: texMidNight, curtain: true, isFarScalable: true
+  }));
+
+  /* =========================================================================
+   * 7. 좌측 원경: 서울시보건환경연구원 (정면 용말공원과 약 85° 분리!)
+   *    (21562.jpg에서 101동 왼쪽 소공원 바로 너머)
+   * ========================================================================= */
+  addBuilding({
+    x: -115, z: -18, w: 24, h: 19, d: 52, rotY: -0.05,
+    tex: texPublic, nightTex: texPublicNight, roof: 0x6f7276
+  });
+  addBuilding({
+    x: -148, z: -32, w: 26, h: 16, d: 38,
+    tex: texPublic, nightTex: texPublicNight, roof: 0x6f7276
+  });
+
+  /* =========================================================================
+   * 8. 정면~우측 원경: 양재동 도심 스카이라인 (코스트코·이마트·현대차 본사) + 원경 산 능선
+   * ========================================================================= */
+  // 양재동 상업·오피스 빌딩군 (z = -380 ~ -1050m)
+  const skyline = [
+    { x: -240, z: -480, w: 48, h: 42, d: 36 },
+    { x: -150, z: -520, w: 56, h: 38, d: 42 },
+    { x: -60,  z: -560, w: 68, h: 34, d: 52 }, // 코스트코·이마트 양재점 방면 대형 상업동
+    { x: 40,   z: -580, w: 52, h: 58, d: 36 },
+    { x: 135,  z: -620, w: 46, h: 72, d: 34 },
+    { x: 240,  z: -740, w: 36, h: 105, d: 30 }, // 현대자동차 본사 쌍둥이 타워 1
+    { x: 286,  z: -748, w: 36, h: 102, d: 30 }, // 현대자동차 본사 쌍둥이 타워 2
+    { x: -320, z: -640, w: 44, h: 64, d: 34 },
+    { x: -180, z: -780, w: 48, h: 82, d: 36 },
+    { x: -40,  z: -860, w: 50, h: 76, d: 34 },
+    { x: 85,   z: -880, w: 46, h: 88, d: 34 },
+    { x: 380,  z: -820, w: 52, h: 68, d: 36 }
+  ];
+  skyline.forEach(s => addBuilding({
+    x: s.x, z: s.z, w: s.w, h: s.h, d: s.d,
+    tex: texOffice, nightTex: texOfficeNight, curtain: true, roof: 0x3f4c59, isFarScalable: true
+  }));
+
+  // 3D 원경 산맥 능선 (좌측 우면산 자락 ~ 정면 원경 구룡산·대모산 스카이라인)
+  function addMountainRange(points, color){
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.96, flatShading: true });
+    points.forEach(([x, z, r, h]) => {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), mat);
+      m.position.set(x, h * 0.42, z);
+      m.scale.set(1.5, 1, 1.1);
+      scene.add(m);
+    });
+  }
+  // 좌측~좌전방 우면산 능선
+  addMountainRange([
+    [-1100, -450, 420, 240],
+    [-850, -950, 460, 270],
+    [-480, -1350, 480, 195]
+  ], 0x557063);
+  // 정면~우전방 원경 구룡산·대모산 능선
+  addMountainRange([
+    [120, -1750, 560, 230],
+    [680, -1650, 540, 275],
+    [1250, -1400, 520, 250]
+  ], 0x5c737c);
+
+  /* =========================================================================
+   * 9. 101동 601호 거실 통창 프레임 & 유리 난간 (카메라 기준 고정)
+   * ========================================================================= */
+  const frameGroup = new THREE.Group();
+  const frameDark = new THREE.MeshStandardMaterial({ color: 0x242220, roughness: 0.6, metalness: 0.3 });
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd8ecfa, transparent: true, opacity: 0.14, roughness: 0.08, metalness: 0.1
+  });
+
+  // 거실 하단 유리 난간 (창밖 1.1m 전방)
+  const railGlass = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.05, 0.04), glassMat);
+  railGlass.position.set(0, -0.78, -1.65);
+  frameGroup.add(railGlass);
+
+  const railBar = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.06, 0.08), frameDark);
+  railBar.position.set(0, -0.25, -1.65);
+  frameGroup.add(railBar);
+
+  // 좌우 수직 창호 분할 바 (3분할 파노라마 창)
+  [-2.35, -1.25, 1.25, 2.35].forEach((fx, i) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(i === 0 || i === 3 ? 0.14 : 0.045, 3.4, 0.12), frameDark);
+    bar.position.set(fx, 0.2, -1.45);
+    frameGroup.add(bar);
+  });
+  // 상단/하단 창틀
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.22, 0.25), frameDark);
+  topBar.position.set(0, 1.52, -1.45);
+  frameGroup.add(topBar);
+  const botBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.16, 0.28), frameDark);
+  botBar.position.set(0, -1.28, -1.45);
+  frameGroup.add(botBar);
+
+  scene.add(frameGroup);
+
+  /* =========================================================================
+   * 10. 3D 지명 라벨 (카메라 투영)
+   * ========================================================================= */
+  const LABEL_DATA = [
+    { pos: new THREE.Vector3(4, 2.5, -38), title: '디에이치 아델스타 배드민턴장', sub: '101동 정면 바로 앞 (약 38m)', cls: 'park' },
+    { pos: new THREE.Vector3(18, 3.8, -22), title: '단지 순환산책로 · 수경(워터가든)', sub: '1.5km 테마 산책로', cls: 'park' },
+    { pos: new THREE.Vector3(-8, 12, -80), title: '모터피트 · 매헌로3길 저층상가', sub: '2~4층 (6층에서 지붕 너머 조망)', cls: '' },
+    { pos: new THREE.Vector3(-12, 8, -124), title: '용말어린이공원', sub: '거실 정면 약 125m · 녹지 개방', cls: 'park' },
+    { pos: new THREE.Vector3(-58, 20, -116), title: 'CU · NH농협은행', sub: '용말공원 좌측 근린상가', cls: '' },
+    { pos: new THREE.Vector3(6, 30, -182), title: '맥앤티렉서스 · 매헌로 변 건물', sub: '용말공원 너머 5~9층 중층부', cls: '' },
+    { pos: new THREE.Vector3(-60, 44, -560), title: '코스트코 · 이마트 양재점 방면', sub: '양재대로 너머 상업지구', cls: 'far' },
+    { pos: new THREE.Vector3(263, 112, -744), title: '현대자동차 본사 (양재 사옥)', sub: '우전방 원경 스카이라인', cls: 'far' },
+    { pos: new THREE.Vector3(-44, 9, -8), title: '단지 옆 소공원', sub: '101동 좌측 인접', cls: 'park' },
+    { pos: new THREE.Vector3(-115, 23, -18), title: '서울시보건환경연구원', sub: '좌측 소공원 너머 (정면과 분리)', cls: 'far' },
+    { pos: new THREE.Vector3(36, 6, 4), title: '어린이놀이터', sub: '101동 우측 단지 내부', cls: 'park' },
+    { pos: new THREE.Vector3(78, 52, -26), title: '102동 (커튼월룩)', sub: '우측 배치 · 정면 시야 비차폐', cls: '' }
+  ];
+
+  const labelsLayer = document.getElementById('labelsLayer');
+  const labelEls = LABEL_DATA.map(d => {
+    const el = document.createElement('div');
+    el.className = 'lbl ' + (d.cls || '');
+    el.innerHTML = `<b>${d.title}</b><span>${d.sub}</span>`;
+    labelsLayer.appendChild(el);
+    return { el, pos: d.pos };
+  });
+
+  function updateLabels(){
+    labelsLayer.style.display = state.showLabels ? 'block' : 'none';
+    if (!state.showLabels) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    const v = new THREE.Vector3();
+    /* 임베드(작은 화면)에서는 가까운 라벨부터 놓고, 겹치는 라벨은 비켜 둡니다. */
+    const order = EMBED
+      ? labelEls.slice().sort((a, b) => a.pos.distanceTo(camera.position) - b.pos.distanceTo(camera.position))
+      : labelEls;
+    const drawn = [];
+    order.forEach(item => {
+      v.copy(item.pos);
+      v.project(camera);
+      if (v.z > 1 || v.x < -1.05 || v.x > 1.05 || v.y < -1.05 || v.y > 1.05){
+        item.el.style.opacity = '0';
+        return;
+      }
+      const x = (v.x * 0.5 + 0.5) * W;
+      const y = (-v.y * 0.5 + 0.5) * H;
+      if (EMBED){
+        if (!item.size) item.size = { w: item.el.offsetWidth || 90, h: item.el.offsetHeight || 30 };
+        const hw = item.size.w / 2;
+        const cx = Math.min(Math.max(x, hw + 6), W - hw - 6);
+        item.el.style.left = cx + 'px';
+        item.el.style.top = y + 'px';
+        const box = { l: cx - hw, t: y - item.size.h, r: cx + hw, b: y };
+        const hit = drawn.some(p => box.l < p.r + 4 && box.r > p.l - 4 && box.t < p.b + 2 && box.b > p.t - 2);
+        if (hit){ item.el.style.opacity = '0'; return; }
+        drawn.push(box);
+        item.el.style.opacity = '1';
+        return;
+      }
+      item.el.style.left = x + 'px';
+      item.el.style.top = y + 'px';
+      item.el.style.opacity = (y > 75 && y < H - 140) ? '1' : '0.35';
+    });
+  }
+
+  /* =========================================================================
+   * 11. 시간대 조명 프리셋 (아침 / 낮 / 노을 / 야경)
+   * ========================================================================= */
+  const TIME_THEMES = {
+    morning: {
+      top: 0x4b85c2, mid: 0x9ac4e2, bot: 0xf1e6d2, fog: 0xe6dfd0,
+      sunCol: 0xffe4b8, sunInt: 1.25, sunPos: [200, 120, -140],
+      hemiSky: 0xdceeff, hemiGnd: 0x5c6854, hemiInt: 0.85, nightEmissive: 0.0
+    },
+    day: {
+      top: 0x3572b5, mid: 0x85b9e0, bot: 0xe2ecf3, fog: 0xdce7f0,
+      sunCol: 0xfff5e4, sunInt: 1.4, sunPos: [140, 260, 110],
+      hemiSky: 0xdbeeff, hemiGnd: 0x4b5c44, hemiInt: 0.9, nightEmissive: 0.0
+    },
+    sunset: {
+      top: 0x2a3f68, mid: 0x946b74, bot: 0xf0a064, fog: 0xd99974,
+      sunCol: 0xff9b54, sunInt: 1.35, sunPos: [-240, 58, 90],
+      hemiSky: 0xffc69e, hemiGnd: 0x473a32, hemiInt: 0.65, nightEmissive: 0.35
+    },
+    night: {
+      top: 0x090f1d, mid: 0x152036, bot: 0x27344a, fog: 0x151e2c,
+      sunCol: 0x7aa2d4, sunInt: 0.35, sunPos: [-120, 180, -80],
+      hemiSky: 0x334766, hemiGnd: 0x121820, hemiInt: 0.42, nightEmissive: 1.05
+    }
+  };
+
+  function applyTime(mode){
+    state.timeMode = mode;
+    const t = TIME_THEMES[mode];
+    skyUniforms.topColor.value.setHex(t.top);
+    skyUniforms.midColor.value.setHex(t.mid);
+    skyUniforms.bottomColor.value.setHex(t.bot);
+    scene.fog.color.setHex(t.fog);
+    sunLight.color.setHex(t.sunCol);
+    sunLight.intensity = t.sunInt;
+    sunLight.position.set(...t.sunPos);
+    hemiLight.color.setHex(t.hemiSky);
+    hemiLight.groundColor.setHex(t.hemiGnd);
+    hemiLight.intensity = t.hemiInt;
+    nightMaterials.forEach(m => { m.emissiveIntensity = t.nightEmissive; });
+  }
+  applyTime('day');
+
+  /* =========================================================================
+   * 12. 실시간 2D 배치 미니맵 (네이버 지도 21562.jpg 구도와 100% 동일)
+   * ========================================================================= */
+  const miniCanvas = document.getElementById('miniCanvas');
+  const mctx = miniCanvas.getContext('2d');
+
+  function drawMinimap(){
+    const W = miniCanvas.width, H = miniCanvas.height;
+    mctx.clearRect(0, 0, W, H);
+    mctx.fillStyle = '#141a22';
+    mctx.fillRect(0, 0, W, H);
+
+    // 좌표 변환 (원점 101동을 하단 중앙에 배치)
+    const ox = W * 0.50, oy = H * 0.72, s = 1.05;
+    const tx = x => ox + x * s;
+    const ty = z => oy + z * s;
+
+    // 용말어린이공원 (상단 정면)
+    mctx.fillStyle = 'rgba(81,131,72,0.55)';
+    mctx.fillRect(tx(-39), ty(-148), 54 * s, 48 * s);
+    // 소공원 (좌측)
+    mctx.fillRect(tx(-65), ty(-39), 42 * s, 62 * s);
+    // 배드민턴장 (101동 정면 바로 앞)
+    mctx.fillStyle = 'rgba(60,122,87,0.85)';
+    mctx.fillRect(tx(-8), ty(-47), 24 * s, 18 * s);
+
+    // 102동 (우측)
+    mctx.fillStyle = '#8b95a2';
+    mctx.fillRect(tx(55), ty(-35), 46 * s, 18 * s);
+    // 보건환경연구원 (좌측 끝)
+    mctx.fillStyle = '#6f7c8a';
+    mctx.fillRect(tx(-128), ty(-44), 24 * s, 52 * s);
+    // 101동 (현재 위치)
+    mctx.fillStyle = '#d6a96c';
+    mctx.fillRect(tx(-14), ty(-5), 28 * s, 12 * s);
+
+    // 실시간 시야각 부채꼴
+    const lookAngle = -Math.PI / 2 - state.yaw * Math.PI / 180;
+    const halfFov = (state.fov * 0.5) * Math.PI / 180;
+    mctx.fillStyle = 'rgba(214,169,108,0.28)';
+    mctx.beginPath();
+    mctx.moveTo(ox, oy);
+    mctx.arc(ox, oy, 130, lookAngle - halfFov, lookAngle + halfFov);
+    mctx.closePath();
+    mctx.fill();
+
+    // 라벨
+    mctx.fillStyle = '#eaf2e8';
+    mctx.font = '700 18px Pretendard, sans-serif';
+    mctx.textAlign = 'center';
+    mctx.fillText('용말공원', tx(-12), ty(-120));
+    mctx.fillText('배드민턴', tx(4), ty(-34));
+    mctx.fillStyle = '#b9d8b3';
+    mctx.fillText('소공원', tx(-44), ty(-6));
+    mctx.fillStyle = '#cfd8e3';
+    mctx.fillText('102동', tx(78), ty(-22));
+    mctx.fillStyle = '#ffd599';
+    mctx.fillText('101동(601)', ox, oy + 26);
+  }
+
+  /* =========================================================================
+   * 13. 마우스/터치 3D 회전 & 컨트롤 연동
+   * ========================================================================= */
+  let dragging = false, lastX = 0, lastY = 0;
+  wrap.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    wrap.setPointerCapture(e.pointerId);
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    state.targetYaw = Math.max(-105, Math.min(105, state.targetYaw + dx * 0.22));
+    state.targetPitch = Math.max(-42, Math.min(32, state.targetPitch + dy * 0.18));
+  });
+  wrap.addEventListener('pointerup', () => dragging = false);
+  wrap.addEventListener('pointercancel', () => dragging = false);
+
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.fov = Math.max(36, Math.min(82, state.fov + e.deltaY * 0.03));
+    camera.fov = state.fov;
+    camera.updateProjectionMatrix();
+    document.getElementById('rngFov').value = Math.round(state.fov);
+    document.getElementById('valFov').textContent = Math.round(state.fov) + '°';
+  }, { passive: false });
+
+  // 시점 프리셋
+  const CAM_PRESETS = {
+    front: { yaw: 0, pitch: -4, msg: '거실 정면: <b>배드민턴장 · 순환산책로 → 매헌로3길 저층상가 너머 용말어린이공원 · 양재 스카이라인</b> (정면 동간 막힘 없음)' },
+    down:  { yaw: 2, pitch: -28, msg: '6층 하향 시야: <b>1.5km 순환산책로, 워터가든 수경, 티하우스 파고라, 배드민턴장</b>이 발아래로 내려다보입니다.' },
+    left:  { yaw: 78, pitch: -5, msg: '좌측 시야: <b>단지 옆 소공원</b> 녹지가 바로 이어지고, 그 너머로 <b>서울시보건환경연구원</b>이 보입니다.' },
+    right: { yaw: -62, pitch: 2, msg: '우측 시야: <b>어린이놀이터</b>와 <b>102동 커튼월룩 타워</b>가 측면으로 자리해 정면 조망을 가리지 않습니다.' }
+  };
+
+  function setCamPreset(key){
+    const p = CAM_PRESETS[key];
+    state.targetYaw = p.yaw;
+    state.targetPitch = p.pitch;
+    document.getElementById('viewSummary').innerHTML = p.msg;
+    document.querySelectorAll('#camPresets .seg').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
+  }
+
+  document.querySelectorAll('#camPresets .seg').forEach(b => {
+    b.addEventListener('click', () => setCamPreset(b.dataset.cam));
+  });
+
+  document.querySelectorAll('#timePresets .seg').forEach(b => {
+    b.addEventListener('click', () => {
+      applyTime(b.dataset.time);
+      document.querySelectorAll('#timePresets .seg').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+
+  document.getElementById('rngHeight').addEventListener('input', e => {
+    state.eyeHeight = Number(e.target.value);
+    document.getElementById('valHeight').textContent = state.eyeHeight.toFixed(1) + ' m';
+  });
+  document.getElementById('rngFov').addEventListener('input', e => {
+    state.fov = Number(e.target.value);
+    camera.fov = state.fov;
+    camera.updateProjectionMatrix();
+    document.getElementById('valFov').textContent = state.fov + '°';
+  });
+  document.getElementById('rngFarH').addEventListener('input', e => {
+    const pct = Number(e.target.value);
+    state.farScale = pct / 100;
+    document.getElementById('valFarH').textContent = pct + '%';
+    scalableFarBuildings.forEach(item => {
+      item.mesh.scale.y = state.farScale;
+      item.mesh.position.y = (item.baseH * state.farScale) / 2;
+    });
+  });
+
+  document.getElementById('btnLabels').addEventListener('click', e => {
+    state.showLabels = !state.showLabels;
+    e.currentTarget.classList.toggle('active', state.showLabels);
+    e.currentTarget.textContent = state.showLabels ? '지명 라벨 ON' : '지명 라벨 OFF';
+  });
+  document.getElementById('btnFrame').addEventListener('click', e => {
+    state.showFrame = !state.showFrame;
+    frameGroup.visible = state.showFrame;
+    e.currentTarget.classList.toggle('active', state.showFrame);
+    e.currentTarget.textContent = state.showFrame ? '거실 창틀 ON' : '거실 창틀 OFF';
+  });
+  document.getElementById('btnFs').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === '1') setCamPreset('front');
+    else if (e.key === '2') setCamPreset('down');
+    else if (e.key === '3') setCamPreset('left');
+    else if (e.key === '4') setCamPreset('right');
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('btnFs').click();
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  /* =========================================================================
+   * 14. 렌더 루프
+   * ========================================================================= */
+  const readout = document.getElementById('angleReadout');
+  function animate(){
+    requestAnimationFrame(animate);
+    state.yaw += (state.targetYaw - state.yaw) * 0.12;
+    state.pitch += (state.targetPitch - state.pitch) * 0.12;
+
+    camera.position.set(0, state.eyeHeight, 0);
+    frameGroup.position.set(0, state.eyeHeight, 0);
+
+    const euler = new THREE.Euler(
+      THREE.MathUtils.degToRad(state.pitch),
+      THREE.MathUtils.degToRad(state.yaw),
+      0, 'YXZ'
+    );
+    camera.quaternion.setFromEuler(euler);
+
+    const dirLabel = Math.abs(state.yaw) < 15 ? '정면' : (state.yaw > 0 ? '좌측' : '우측');
+    readout.textContent = `시선: ${dirLabel} ${Math.abs(Math.round(state.yaw))}° · 고도 ${Math.round(state.pitch)}°`;
+
+    renderer.render(scene, camera);
+    updateLabels();
+    drawMinimap();
+  }
+  animate();
+
+  /* 임베드: 상단 HUD 대신 하단 독에 지명·창틀 토글을 붙이고 시점 프리셋 이름을 줄임 */
+  if (EMBED){
+    const camGroup = document.getElementById('camPresets');
+    const timeGroup = document.getElementById('timePresets');
+    const camRow = camGroup.parentElement;                    /* .dock-row */
+    const toolsRow = document.createElement('div');
+    toolsRow.className = 'dock-row embed-tools';
+    const toolGroup = document.createElement('div');
+    toolGroup.className = 'seg-group';
+    toolGroup.appendChild(document.getElementById('btnLabels'));
+    toolGroup.appendChild(document.getElementById('btnFrame'));
+    toolsRow.appendChild(timeGroup);
+    toolsRow.appendChild(toolGroup);
+    camRow.parentElement.insertBefore(toolsRow, camRow.nextSibling);
+    const SHORT = { front: '정면', down: '아래 조경', left: '좌측', right: '우측' };
+    camGroup.querySelectorAll('.seg').forEach(b => {
+      if (SHORT[b.dataset.cam]) b.textContent = SHORT[b.dataset.cam];
+    });
+    /* 작은 화면에서는 창틀을 걷어 창밖 풍경이 가리지 않도록 (필요하면 버튼으로 다시 켜기) */
+    document.getElementById('btnFrame').click();
+  }
+})(await import('./assets/three.module.min.js').catch(() => null));
+</script>
+</body>
+</html>
