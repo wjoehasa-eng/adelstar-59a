@@ -238,7 +238,8 @@
     display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; align-items:center;
   }
   .ctrl{display:flex; flex-direction:column; gap:3px}
-  .ctrl label{display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft)}
+  .ctrl label{display:flex; justify-content:space-between; gap:8px; font-size:10.5px; color:var(--ink-soft); white-space:nowrap}
+  .ctrl label span{overflow:hidden; text-overflow:ellipsis}
   .ctrl label b{color:var(--ink); font-variant-numeric:tabular-nums}
   .ctrl input[type=range]{width:100%; accent-color:var(--accent); margin:0; cursor:pointer}
 
@@ -476,11 +477,11 @@
             <input type="range" id="rngAz" min="20" max="90" step="1" value="48">
           </div>
           <div class="ctrl">
-            <label><span>정면 저층상가 거리 (모터피트 라인)</span><b id="valDist">82m</b></label>
+            <label><span>정면 저층상가 거리</span><b id="valDist">82m</b></label>
             <input type="range" id="rngDist" min="45" max="120" step="1" value="82">
           </div>
           <div class="ctrl">
-            <label><span>저층상가 좌우 위치 (통경축)</span><b id="valOffset">정면 0°</b></label>
+            <label><span>상가 좌우 위치</span><b id="valOffset">정면 0°</b></label>
             <input type="range" id="rngOffset" min="-42" max="42" step="1" value="0">
           </div>
           <div class="ctrl">
