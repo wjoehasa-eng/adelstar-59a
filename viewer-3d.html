@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>디에이치 아델스타 101동 601호 · 3D 거실 실측 조망 뷰어</title>
-<meta name="description" content="디에이치 아델스타 101동 601호(6층·59A) 용말어린이공원 정면 조망 및 단지 조경 3D WebGL 시뮬레이터">
+<meta name="description" content="디에이치 아델스타 101동 601호(6층·59A) 북동 48° 실측 조망 — 소공원·매헌로3길 상가 너머 용말어린이공원·양재 스카이라인 3D WebGL 시뮬레이터">
 <script>if (location.search.indexOf('embed') > -1) document.documentElement.className += ' embed';</script>
 <style>
   :root{
@@ -187,7 +187,7 @@
       <h1>디에이치 아델스타 <span class="pill">101동 601호 · 6층 3D</span></h1>
     </div>
     <p class="brand-sub" id="viewSummary">
-      거실 정면: <b>배드민턴장 · 순환산책로 → 매헌로3길 저층상가 너머 용말어린이공원 · 양재 스카이라인</b> (정면 동간 막힘 없음)
+      거실 정면(북동 48°): <b>소공원 · 진경산수원 → 매헌로3길 저층상가(지붕 10.5m) 너머 용말어린이공원 → 엘앤티렉서스 · 서울오토갤러리 · 양재 스카이라인</b> (정면을 막는 앞동 없음)
     </p>
   </div>
 
@@ -202,8 +202,8 @@
   <div class="dock">
     <div class="dock-row">
       <div class="seg-group" id="camPresets">
-        <button class="seg active" data-cam="front">거실 정면 (용말공원)</button>
-        <button class="seg" data-cam="down">아래 조경 (배드민턴장·산책로)</button>
+        <button class="seg active" data-cam="front">거실 정면 (소공원·용말공원)</button>
+        <button class="seg" data-cam="down">아래 조경 (수경·산책로)</button>
         <button class="seg" data-cam="left">좌측 (소공원·보건환경연구원)</button>
         <button class="seg" data-cam="right">우측 (어린이놀이터·102동)</button>
       </div>
@@ -231,7 +231,7 @@
     </div>
 
     <div class="note-bar">
-      <span><b>조작:</b> 마우스 드래그(3D 시선 회전) · 휠(줌) · 숫자키 1~4(시점 전환)</span>
+      <span><b>조작:</b> 드래그(3D 시선 회전) · 휠(화각) · 숫자키 1~4(시점 전환) · 6층 눈높이·시간대는 아래 2D 보정 패널과 연동</span>
       <span id="angleReadout">시선: 정면 0° · 고도 -4°</span>
     </div>
   </div>
@@ -239,7 +239,7 @@
   <div class="minimap-card">
     <div class="minimap-head">
       <span>단지 배치 미니맵</span>
-      <b>101동 기준</b>
+      <b>101동 · 북동 48°</b>
     </div>
     <canvas id="miniCanvas" width="332" height="332"></canvas>
   </div>
@@ -263,17 +263,44 @@
 
   /* =========================================================================
    * 1. 기본 3D 씬 · 카메라 · 렌더러 설정
-   *    좌표계 (네이버 지도 21562.jpg 기준 1m = 1 unit):
+   *    좌표계 (1 unit = 1m, 단지배치도·네이버 지도 나침반 실측):
    *    - 원점 (0, 0, 0): 디에이치 아델스타 101동 601호 거실 전면 창 중앙
-   *    - -Z (정면): 배드민턴장 → 매헌로3길(모터피트) → 용말어린이공원 → 매헌로·양재동 스카이라인
-   *    - -X (좌측): 소공원 → 서울시보건환경연구원 (정면과 약 80~95° 분리!)
-   *    - +X (우측): 어린이놀이터 → 102동 (정면 시야 가리지 않고 우측 배치)
+   *    - -Z (정면, 북동 48°): 소공원·진경산수원(근경) → 매헌로3길 저층상가·모터피트(10.5m)
+   *                           → 용말어린이공원 → 엘앤티렉서스·서울오토갤러리·양재 스카이라인
+   *    - +X (우측, 남동 138°): 어린이놀이터 → 102동 측면(우측 후방)
+   *    - -X (좌측, 북서 318°): 소공원 → 서울시보건환경연구원 입구 교차로
+   *    - 정면을 막는 앞동은 없음 (6층 눈높이 18.5m > 상가 지붕 10.5m)
    * ========================================================================= */
   const wrap = document.getElementById('canvasWrap');
   const scene = new THREE.Scene();
 
   const EMBED = document.documentElement.classList.contains('embed');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+
+  function showFallback(title, desc){
+    const box = document.getElementById('fallbackMsg');
+    if (!box) return;
+    const h = box.querySelector('h3'), d = box.querySelector('p');
+    if (h && title) h.textContent = title;
+    if (d && desc) d.innerHTML = desc;
+    box.style.display = 'grid';
+  }
+
+  /* WebGL을 못 여는 브라우저(인앱 브라우저 등)에서도 화면이 까맣게 죽지 않고
+     부모 화면이 2D 실측 조망으로 넘어가도록 합니다. */
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    if (!renderer.getContext()) throw new Error('no webgl context');
+  } catch (err) {
+    showFallback('이 브라우저에서는 3D(WebGL)를 켤 수 없습니다',
+      '같은 방위의 풍경을 <b>실측 조망(2D)</b>으로 볼 수 있습니다. 잠시 뒤 자동으로 2D 조망으로 전환합니다.');
+    try { parent.postMessage({ type: 'v3d-fallback' }, '*'); } catch (e) {}
+    return;
+  }
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    showFallback('3D 화면이 중단되었습니다', '새로고침하거나 상단의 <b>실측 조망</b>으로 같은 방위를 확인해 주세요.');
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, EMBED ? 1.5 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
@@ -284,10 +311,18 @@
 
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4500);
 
+  /* 거실 정면의 실측 방위각. 월드 좌표는 이 방위를 -Z(정면)로 두고 배치합니다. */
+  const FRONT_AZ = 48;
+  const P = (az, dist) => {
+    const r = THREE.MathUtils.degToRad(az - FRONT_AZ);
+    return { x: dist * Math.sin(r), z: -dist * Math.cos(r) };
+  };
+
   const state = {
     eyeHeight: 18.5,
+    az: FRONT_AZ,     // 거실 기준 방위각 (부모 index.html의 슬라이더와 연동)
     fov: 62,
-    yaw: 0,           // 0 = 정면(-Z, 용말공원), + = 좌측(-X, 소공원/보건환경연구원), - = 우측(+X, 놀이터/102동)
+    yaw: 0,           // 0 = 정면(정면 방위), + = 좌측(-X, 소공원/보건환경연구원), - = 우측(+X, 놀이터/102동)
     pitch: -5,        // 도 (음수 = 아래 내려다봄)
     targetYaw: 0,
     targetPitch: -5,
@@ -560,294 +595,372 @@
   }
 
   /* =========================================================================
-   * 5. 대지, 도로, 디에이치 아델스타 단지 조경 (실측 배치 반영)
+   * 5. 대지 · 단지 조경 (실측 방위 배치)
+   *    좌표계: 원점 = 101동 601호 거실 전면 창 중앙, -Z = 정면(북동 48°)
+   *    P(az, dist) → 방위각 az·거리 dist 지점의 월드 좌표 (오른쪽 = +X)
    * ========================================================================= */
   // 기본 대지
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(4000, 4000),
+    new THREE.PlaneGeometry(6000, 6000),
     new THREE.MeshStandardMaterial({ color: 0x75856c, roughness: 0.95 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // 아델스타 단지 석재 포장 기단 베이스 (101동~102동 사이)
+  // 단지 석재 포장 기단 (101동 앞마당 · 우측 102동 방면)
   const complexDeck = new THREE.Mesh(
-    new THREE.PlaneGeometry(170, 125),
+    new THREE.PlaneGeometry(120, 80),
     new THREE.MeshStandardMaterial({ color: 0xc8c3b8, roughness: 0.85 })
   );
   complexDeck.rotation.x = -Math.PI / 2;
-  complexDeck.position.set(30, 0.06, -5);
+  const deckC = P(96, 26);
+  complexDeck.position.set(deckC.x, 0.06, deckC.z);
   complexDeck.receiveShadow = true;
   scene.add(complexDeck);
 
-  // 1.5km 순환산책로 (4가지 테마 순환 보행로 — 101동 전면~우측~좌측 연결)
+  // 1.5km 순환산책로 (정면 앞마당 보행로 + 우측 세로 산책로)
   const pathMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 0.8 });
-  const mainPath = new THREE.Mesh(new THREE.PlaneGeometry(145, 5.5), pathMat);
+  const mainPath = new THREE.Mesh(new THREE.PlaneGeometry(120, 5.5), pathMat);
   mainPath.rotation.x = -Math.PI / 2;
-  mainPath.position.set(18, 0.10, -14);
+  const mpC = P(62, 20);
+  mainPath.position.set(mpC.x, 0.10, mpC.z);
   scene.add(mainPath);
 
-  const sidePath = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 85), pathMat);
+  const sidePath = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 66), pathMat);
   sidePath.rotation.x = -Math.PI / 2;
-  sidePath.position.set(-18, 0.10, -12);
+  const spC = P(114, 28);
+  sidePath.position.set(spC.x, 0.10, spC.z);
   scene.add(sidePath);
 
-  // 디에이치 시그니처 수경(워터가든 / 거울연못) — 101동 전면 산책로 옆
+  // 디에이치 시그니처 수경(워터가든) — 정면 근경 왼쪽
   const waterMat = new THREE.MeshStandardMaterial({
     color: 0x3b6d82, roughness: 0.12, metalness: 0.35
   });
-  const waterPool = new THREE.Mesh(new THREE.PlaneGeometry(24, 7.5), waterMat);
+  const wc = P(22, 32);
+  const waterPool = new THREE.Mesh(new THREE.PlaneGeometry(19, 7.5), waterMat);
   waterPool.rotation.x = -Math.PI / 2;
-  waterPool.position.set(16, 0.12, -22);
+  waterPool.position.set(wc.x, 0.12, wc.z);
   scene.add(waterPool);
 
-  // 석재 연못 테두리 & 티하우스 파고라
+  // 연못 테두리 & 티하우스 파고라
   const borderMat = new THREE.MeshStandardMaterial({ color: 0x5c5954, roughness: 0.7 });
-  const pergolaTop = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 5), borderMat);
-  pergolaTop.position.set(29, 3.4, -22);
+  const pergolaC = P(31, 34);
+  const pergolaTop = new THREE.Mesh(new THREE.BoxGeometry(7, 0.4, 4.6), borderMat);
+  pergolaTop.position.set(pergolaC.x, 3.4, pergolaC.z);
   pergolaTop.castShadow = true;
   scene.add(pergolaTop);
-  [[-3.6,-2.1],[3.6,-2.1],[-3.6,2.1],[3.6,2.1]].forEach(([px,pz]) => {
+  [[-3.2, -1.9], [3.2, -1.9], [-3.2, 1.9], [3.2, 1.9]].forEach(([px, pz]) => {
     const col = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.4, 0.3), borderMat);
-    col.position.set(29 + px, 1.7, -22 + pz);
+    col.position.set(pergolaC.x + px, 1.7, pergolaC.z + pz);
     scene.add(col);
   });
 
-  // ★ 101동 정면 바로 앞: 디에이치아델스타 배드민턴장 (21562.jpg 실측 위치)
+  // ★ 정면 근경: 단지 옆 소공원 (101동 좌측·정면에 바로 인접, 보건환경연구원 입구 교차로 쪽)
+  const smallPark = new THREE.Mesh(
+    new THREE.PlaneGeometry(52, 46),
+    new THREE.MeshStandardMaterial({ color: 0x5d8b4e, roughness: 0.92 })
+  );
+  smallPark.rotation.x = -Math.PI / 2;
+  const parkC = P(7, 40);
+  smallPark.position.set(parkC.x, 0.09, parkC.z);
+  smallPark.receiveShadow = true;
+  scene.add(smallPark);
+
+  // 소공원 교목 군락
+  for (let i = 0; i < 11; i++) {
+    const p = P(-2 + i * 3.4, 20 + ((i * 7) % 24));
+    addTree(p.x, p.z, 0.9 + (i % 3) * 0.2, i % 2 === 0 ? 'pine' : 'deciduous');
+  }
+
+  // ★ 정면 우측 근경: 진경산수원 (전통정원 · 단지 조경과 이어짐)
+  const jinPark = new THREE.Mesh(
+    new THREE.PlaneGeometry(32, 26),
+    new THREE.MeshStandardMaterial({ color: 0x588a4b, roughness: 0.92 })
+  );
+  jinPark.rotation.x = -Math.PI / 2;
+  const jpC = P(70, 56);
+  jinPark.position.set(jpC.x, 0.09, jpC.z);
+  jinPark.receiveShadow = true;
+  scene.add(jinPark);
+  for (let i = 0; i < 7; i++) {
+    const p = P(60 + i * 3.2, 46 + ((i * 5) % 12));
+    addTree(p.x, p.z, 0.95 + (i % 3) * 0.18, i % 3 === 0 ? 'pine' : 'deciduous');
+  }
+
+  // 101동 앞 조경수 (6층에서 내려다보이는 소나무·느티나무)
+  [[-30, -20], [-18, -14], [-6, -18], [8, -12], [22, -16], [34, -24], [-24, -32], [16, -30]]
+    .forEach(([x, z], i) => addTree(x, z, 0.85 + (i % 3) * 0.2, i % 3 === 0 ? 'pine' : 'deciduous'));
+
+  // ★ 우측: 배드민턴장 · 어린이놀이터 (정면 시야를 가리지 않는 단지 내부)
   const badCourt = new THREE.Mesh(
     new THREE.PlaneGeometry(24, 18),
     new THREE.MeshStandardMaterial({ map: makeBadmintonTexture(), roughness: 0.78 })
   );
   badCourt.rotation.x = -Math.PI / 2;
-  badCourt.position.set(4, 0.13, -38);
+  const bc = P(100, 44);
+  badCourt.position.set(bc.x, 0.13, bc.z);
   badCourt.receiveShadow = true;
   scene.add(badCourt);
 
-  // 배드민턴장 외곽 슬림 펜스
   const fenceMat = new THREE.MeshStandardMaterial({ color: 0x2c3631, wireframe: true, transparent: true, opacity: 0.45 });
+  const fenceSec = P(100, 52);
   const fenceBack = new THREE.Mesh(new THREE.PlaneGeometry(24, 3.2), fenceMat);
-  fenceBack.position.set(4, 1.6, -47);
+  fenceBack.position.set(fenceSec.x, 1.6, fenceSec.z);
   scene.add(fenceBack);
 
-  // ★ 101동 좌측: 소공원 (21562.jpg 실측 위치, 바로 인접)
-  const smallPark = new THREE.Mesh(
-    new THREE.PlaneGeometry(42, 62),
-    new THREE.MeshStandardMaterial({ color: 0x5d8b4e, roughness: 0.92 })
-  );
-  smallPark.rotation.x = -Math.PI / 2;
-  smallPark.position.set(-44, 0.09, -8);
-  smallPark.receiveShadow = true;
-  scene.add(smallPark);
-
-  // 소공원 교목 군락
-  [[-32,-26],[-46,-28],[-56,-18],[-36,-8],[-50,2],[-40,12],[-58,-4],[-30,6]].forEach(([x,z], i) => {
-    addTree(x, z, 0.95 + (i % 3) * 0.22, i % 2 === 0 ? 'pine' : 'deciduous');
-  });
-
-  // 101동 전면~배드민턴장 사이 조경수 (6층 아래로 내려다보이는 소나무·느티나무)
-  [[-14,-18],[-6,-22],[6,-16],[20,-12],[34,-14],[-12,-34],[22,-36],[32,-32],[-2,-49],[14,-50]].forEach(([x,z], i) => {
-    addTree(x, z, 0.85 + (i % 3) * 0.2, i % 3 === 0 ? 'pine' : 'deciduous');
-  });
-
-  // ★ 101동 우측: 어린이놀이터 + 102동 (정면을 가리지 않고 우측에 배치!)
+  const playC = P(128, 32);
   const playGround = new THREE.Mesh(
-    new THREE.CircleGeometry(13, 28),
+    new THREE.CircleGeometry(12, 28),
     new THREE.MeshStandardMaterial({ color: 0xd4a472, roughness: 0.9 })
   );
   playGround.rotation.x = -Math.PI / 2;
-  playGround.position.set(36, 0.12, 4);
+  playGround.position.set(playC.x, 0.12, playC.z);
   scene.add(playGround);
-  // 조합놀이대 실루엣
   const playTower = new THREE.Mesh(new THREE.BoxGeometry(5, 4.2, 5), new THREE.MeshStandardMaterial({ color: 0xc97447 }));
-  playTower.position.set(36, 2.1, 4);
+  playTower.position.set(playC.x, 2.1, playC.z);
   playTower.castShadow = true;
   scene.add(playTower);
 
-  // 102동 (디에이치 하이엔드 커튼월룩 타워 — 101동 우측 대각선, 정면 완전 개방!)
+  // ★ 102동 (디에이치 하이엔드 커튼월룩) — 우측 후방, 정면 조망 비차폐
+  const b102 = P(148, 64);
   addBuilding({
-    x: 78, z: -26, w: 46, h: 86, d: 18, rotY: 0.16,
+    x: b102.x, z: b102.z, w: 46, h: 86, d: 18, rotY: -0.36,
     tex: texDH, nightTex: texDHNight, curtain: true, roof: 0x3b4047
   });
-  // 단지 안쪽 후면 동들 (103~105동 — 우측 멀리)
+  // 단지 후면 동들 (103·109동 — 우측 후방 멀리)
+  const b103 = P(172, 132);
   addBuilding({
-    x: 138, z: 18, w: 42, h: 92, d: 18, rotY: 0.1,
+    x: b103.x, z: b103.z, w: 42, h: 92, d: 18, rotY: -0.5,
+    tex: texDH, nightTex: texDHNight, curtain: true, roof: 0x3b4047
+  });
+  const b109 = P(198, 118);
+  addBuilding({
+    x: b109.x, z: b109.z, w: 40, h: 88, d: 18, rotY: 0.35,
     tex: texDH, nightTex: texDHNight, curtain: true, roof: 0x3b4047
   });
 
   /* =========================================================================
-   * 6. 매헌로3길 · 모터피트 저층상가 · 용말어린이공원 · 매헌로 변 건물군
-   *    (21562.jpg 배치 그대로: 정면은 2~4층 상가 → 6층에서 지붕 너머로 용말공원 조망!)
+   * 6. 정면: 매헌로3길 · 모터피트 저층상가 (지붕 10.5m → 6층 눈높이 18.5m에서 지붕 너머 조망)
    * ========================================================================= */
   const roadTex = makeRoadTexture();
-  // 매헌로3길 (배드민턴장 너머 동서 방향 골목길)
-  const road1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 320), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 }));
+  const roadC = P(48, 66);
+  const road1 = new THREE.Mesh(new THREE.PlaneGeometry(340, 9), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 }));
   road1.rotation.x = -Math.PI / 2;
-  road1.rotation.z = Math.PI / 2 - 0.18;
-  road1.position.set(-10, 0.08, -60);
+  road1.position.set(roadC.x, 0.08, roadC.z);
   scene.add(road1);
 
-  // 매헌로3길 변 저층 근린상가·모터피트 (2~4층, 높이 8~13m → 6층 눈높이 18.5m보다 낮음!)
+  const SHOP_BASE_D = 80;
+  const shopRow = [];
   const lowShops = [
-    { x: -58, z: -72, w: 18, h: 12, d: 14 }, // 공인중개사/한식뷔페 라인
-    { x: -34, z: -76, w: 16, h: 10.5, d: 13 },
-    { x: -8,  z: -80, w: 20, h: 9.5, d: 14 }, // 모터피트 (정면)
-    { x: 18,  z: -86, w: 18, h: 11.5, d: 14 },
-    { x: 42,  z: -92, w: 17, h: 12.5, d: 14 },
-    { x: 66,  z: -98, w: 18, h: 13.5, d: 15 }
+    { az: 22, d: 80, w: 20, h: 8.6, dd: 13 },   // CU · NH농협 라인 (2층)
+    { az: 36, d: 80, w: 18, h: 9.8, dd: 13 },
+    { az: 48, d: 80, w: 24, h: 10.5, dd: 14 },  // 모터피트 (정면 · 3층)
+    { az: 62, d: 80, w: 18, h: 11.5, dd: 14 },  // 아델스타 공인중개사 (4층)
+    { az: 76, d: 80, w: 20, h: 10.8, dd: 14 }
   ];
-  lowShops.forEach(s => addBuilding({
-    x: s.x, z: s.z, w: s.w, h: s.h, d: s.d, rotY: 0.18,
-    tex: texShop, nightTex: texShopNight, roof: 0x7e7a74
-  }));
+  lowShops.forEach(s => {
+    const p = P(s.az, SHOP_BASE_D);
+    const mesh = addBuilding({
+      x: p.x, z: p.z, w: s.w, h: s.h, d: s.dd, rotY: 0,
+      tex: texShop, nightTex: texShopNight, roof: 0x7e7a74
+    });
+    shopRow.push({ mesh, az: s.az });
+  });
 
-  // ★ 정면 중경: 용말어린이공원 (서울 서초구 양재동 218-3, 약 1,995㎡)
+  /* 2D 보정 패널의 '정면 저층상가 거리' 슬라이더에 맞춰 상가 줄을 함께 옮깁니다. */
+  function layoutShopRow(dist){
+    const k = Math.max(45, Math.min(140, dist || SHOP_BASE_D)) / SHOP_BASE_D;
+    shopRow.forEach(item => {
+      const p = P(item.az, SHOP_BASE_D * k);
+      item.mesh.position.x = p.x;
+      item.mesh.position.z = p.z;
+    });
+    const rp = P(48, 66 * k);
+    road1.position.x = rp.x;
+    road1.position.z = rp.z;
+  }
+
+  // ★ 정면 중경: 용말어린이공원 (정면 약 125m · 녹지 개방)
   const yongmalPark = new THREE.Mesh(
-    new THREE.PlaneGeometry(54, 48),
+    new THREE.PlaneGeometry(58, 52),
     new THREE.MeshStandardMaterial({ color: 0x518348, roughness: 0.92 })
   );
   yongmalPark.rotation.x = -Math.PI / 2;
-  yongmalPark.position.set(-12, 0.09, -124);
+  const ymC = P(52, 126);
+  yongmalPark.position.set(ymC.x, 0.09, ymC.z);
   yongmalPark.receiveShadow = true;
   scene.add(yongmalPark);
 
-  // 용말어린이공원 산책로 & 수목 (6층에서 초록 숲이 훤히 내려다보임)
   const ymPath = new THREE.Mesh(new THREE.RingGeometry(9, 12, 24), pathMat);
   ymPath.rotation.x = -Math.PI / 2;
-  ymPath.position.set(-12, 0.11, -124);
+  ymPath.position.set(ymC.x, 0.11, ymC.z);
   scene.add(ymPath);
 
-  [
-    [-32,-108],[-22,-112],[-8,-108],[6,-112],[-30,-124],[-2,-124],[10,-128],
-    [-28,-138],[-14,-140],[2,-138],[-18,-126],[12,-118]
-  ].forEach(([x,z], i) => addTree(x, z, 1.05 + (i % 3) * 0.2, i % 3 === 0 ? 'pine' : 'deciduous'));
+  for (let i = 0; i < 12; i++) {
+    const p = P(38 + i * 2.6, 104 + ((i * 11) % 40));
+    addTree(p.x, p.z, 1.05 + (i % 3) * 0.2, i % 3 === 0 ? 'pine' : 'deciduous');
+  }
 
-  // 용말공원 좌측: CU · NH농협은행 건물군 (4~6층, 높이 15~21m)
-  addBuilding({ x: -58, z: -116, w: 22, h: 17, d: 18, rotY: 0.12, tex: texMid, nightTex: texMidNight, isFarScalable: true });
-  addBuilding({ x: -78, z: -146, w: 26, h: 22, d: 20, rotY: 0.12, tex: texMid, nightTex: texMidNight, curtain: true, isFarScalable: true });
+  // 용말공원 좌우 근린상가 (CU · NH농협 4~6층)
+  const cuC = P(24, 74);
+  addBuilding({ x: cuC.x, z: cuC.z, w: 20, h: 15, d: 16, rotY: 0, tex: texMid, nightTex: texMidNight, isFarScalable: true });
+  const nhC = P(18, 108);
+  addBuilding({ x: nhC.x, z: nhC.z, w: 24, h: 18, d: 18, rotY: 0.1, tex: texMid, nightTex: texMidNight, curtain: true, isFarScalable: true });
 
-  // 용말공원 뒤·우측: 매헌로 변 건물군 (맥앤티렉서스 · 태봉로/매헌로 5~9층 중층 빌딩)
+  /* =========================================================================
+   * 7. 원경: 엘앤티렉서스 · 서울오토갤러리 · 양재 스카이라인
+   * ========================================================================= */
+  const lx = P(57, 620);
+  addBuilding({ x: lx.x, z: lx.z, w: 44, h: 16, d: 30, rotY: 0.05, tex: texMid, nightTex: texMidNight, isFarScalable: true });
+  const ag = P(49, 1150);
+  addBuilding({ x: ag.x, z: ag.z, w: 62, h: 20, d: 38, rotY: 0.05, tex: texMid, nightTex: texMidNight, isFarScalable: true });
+  const costco = P(40, 1400);
+  addBuilding({ x: costco.x, z: costco.z, w: 72, h: 24, d: 50, rotY: 0, tex: texMid, nightTex: texMidNight, isFarScalable: true });
+
+  // 매헌로 변 5~9층 중층 빌딩군 (용말공원 너머)
   const midBuildings = [
-    { x: -34, z: -178, w: 28, h: 24, d: 20 },
-    { x: 6,   z: -182, w: 32, h: 26, d: 22 }, // 맥앤티렉서스 방면
-    { x: 48,  z: -176, w: 28, h: 28, d: 20 },
-    { x: 88,  z: -168, w: 30, h: 25, d: 22 },
-    { x: -72, z: -190, w: 26, h: 23, d: 20 }
+    { az: 26, d: 205, w: 26, h: 19, dd: 20 },
+    { az: 44, d: 215, w: 30, h: 23, dd: 22 },
+    { az: 63, d: 228, w: 26, h: 21, dd: 20 },
+    { az: 82, d: 240, w: 24, h: 18, dd: 20 }
   ];
-  midBuildings.forEach(b => addBuilding({
-    x: b.x, z: b.z, w: b.w, h: b.h, d: b.d, rotY: 0.16,
-    tex: texMid, nightTex: texMidNight, curtain: true, isFarScalable: true
-  }));
-
-  /* =========================================================================
-   * 7. 좌측 원경: 서울시보건환경연구원 (정면 용말공원과 약 85° 분리!)
-   *    (21562.jpg에서 101동 왼쪽 소공원 바로 너머)
-   * ========================================================================= */
-  addBuilding({
-    x: -115, z: -18, w: 24, h: 19, d: 52, rotY: -0.05,
-    tex: texPublic, nightTex: texPublicNight, roof: 0x6f7276
-  });
-  addBuilding({
-    x: -148, z: -32, w: 26, h: 16, d: 38,
-    tex: texPublic, nightTex: texPublicNight, roof: 0x6f7276
+  midBuildings.forEach(b => {
+    const p = P(b.az, b.d);
+    addBuilding({
+      x: p.x, z: p.z, w: b.w, h: b.h, d: b.dd, rotY: 0,
+      tex: texMid, nightTex: texMidNight, curtain: true, isFarScalable: true
+    });
   });
 
-  /* =========================================================================
-   * 8. 정면~우측 원경: 양재동 도심 스카이라인 (코스트코·이마트·현대차 본사) + 원경 산 능선
-   * ========================================================================= */
-  // 양재동 상업·오피스 빌딩군 (z = -380 ~ -1050m)
+  // 양재역·서초 오피스 스카이라인 (정면 원경)
   const skyline = [
-    { x: -240, z: -480, w: 48, h: 42, d: 36 },
-    { x: -150, z: -520, w: 56, h: 38, d: 42 },
-    { x: -60,  z: -560, w: 68, h: 34, d: 52 }, // 코스트코·이마트 양재점 방면 대형 상업동
-    { x: 40,   z: -580, w: 52, h: 58, d: 36 },
-    { x: 135,  z: -620, w: 46, h: 72, d: 34 },
-    { x: 240,  z: -740, w: 36, h: 105, d: 30 }, // 현대자동차 본사 쌍둥이 타워 1
-    { x: 286,  z: -748, w: 36, h: 102, d: 30 }, // 현대자동차 본사 쌍둥이 타워 2
-    { x: -320, z: -640, w: 44, h: 64, d: 34 },
-    { x: -180, z: -780, w: 48, h: 82, d: 36 },
-    { x: -40,  z: -860, w: 50, h: 76, d: 34 },
-    { x: 85,   z: -880, w: 46, h: 88, d: 34 },
-    { x: 380,  z: -820, w: 52, h: 68, d: 36 }
+    { az: 10, d: 1250, w: 44, h: 58, dd: 34 },
+    { az: 24, d: 1150, w: 40, h: 46, dd: 32 },
+    { az: 36, d: 980, w: 34, h: 72, dd: 30 },
+    { az: 46, d: 1320, w: 44, h: 62, dd: 34 },
+    { az: 57, d: 1080, w: 32, h: 88, dd: 30 },
+    { az: 68, d: 1420, w: 40, h: 54, dd: 32 },
+    { az: 79, d: 1180, w: 34, h: 66, dd: 30 }
   ];
-  skyline.forEach(s => addBuilding({
-    x: s.x, z: s.z, w: s.w, h: s.h, d: s.d,
-    tex: texOffice, nightTex: texOfficeNight, curtain: true, roof: 0x3f4c59, isFarScalable: true
-  }));
+  skyline.forEach(s => {
+    const p = P(s.az, s.d);
+    addBuilding({
+      x: p.x, z: p.z, w: s.w, h: s.h, d: s.dd, rotY: 0,
+      tex: texOffice, nightTex: texOfficeNight, curtain: true, roof: 0x3f4c59, isFarScalable: true
+    });
+  });
 
-  // 3D 원경 산맥 능선 (좌측 우면산 자락 ~ 정면 원경 구룡산·대모산 스카이라인)
-  function addMountainRange(points, color){
+  // 현대자동차 본사 (양재 사옥) — 좌측 전방 2.6km 쌍둥이 타워
+  const hq = P(6, 2600);
+  addBuilding({ x: hq.x - 22, z: hq.z, w: 36, h: 102, d: 30, rotY: 0.2, tex: texOffice, nightTex: texOfficeNight, curtain: true, roof: 0x3f4c59 });
+  addBuilding({ x: hq.x + 22, z: hq.z - 6, w: 36, h: 99, d: 30, rotY: 0.2, tex: texOffice, nightTex: texOfficeNight, curtain: true, roof: 0x3f4c59 });
+
+  /* =========================================================================
+   * 8. 좌측: 서울시보건환경연구원 (소공원 너머 · 보건환경연구원 입구 교차로)
+   * ========================================================================= */
+  const bh1 = P(316, 150);
+  addBuilding({ x: bh1.x, z: bh1.z, w: 26, h: 18, d: 44, rotY: 0.06, tex: texPublic, nightTex: texPublicNight, roof: 0x6f7276 });
+  const bh2 = P(328, 182);
+  addBuilding({ x: bh2.x, z: bh2.z, w: 26, h: 16, d: 34, rotY: 0.06, tex: texPublic, nightTex: texPublicNight, roof: 0x6f7276 });
+
+  /* =========================================================================
+   * 9. 원경 산맥 능선 (정면 대모산·구룡산 / 우측 청계산 / 좌측 우면산)
+   * ========================================================================= */
+  function addMountainRange(points, color) {
     const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.96, flatShading: true });
-    points.forEach(([x, z, r, h]) => {
+    points.forEach(([az, dist, r, h]) => {
+      const p = P(az, dist);
       const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), mat);
-      m.position.set(x, h * 0.42, z);
+      m.position.set(p.x, h * 0.42, p.z);
       m.scale.set(1.5, 1, 1.1);
       scene.add(m);
     });
   }
-  // 좌측~좌전방 우면산 능선
+  // 정면 원경: 대모산·구룡산
   addMountainRange([
-    [-1100, -450, 420, 240],
-    [-850, -950, 460, 270],
-    [-480, -1350, 480, 195]
-  ], 0x557063);
-  // 정면~우전방 원경 구룡산·대모산 능선
-  addMountainRange([
-    [120, -1750, 560, 230],
-    [680, -1650, 540, 275],
-    [1250, -1400, 520, 250]
+    [24, 2700, 540, 250],
+    [44, 2600, 560, 293],
+    [64, 2400, 520, 306],
+    [84, 2800, 540, 250]
   ], 0x5c737c);
+  // 우측 후방: 청계산 (매봉·이수봉)
+  addMountainRange([
+    [140, 3900, 620, 470],
+    [158, 3700, 640, 582],
+    [176, 4200, 600, 400]
+  ], 0x557063);
+  // 좌측: 우면산
+  addMountainRange([
+    [306, 2200, 470, 250],
+    [318, 2100, 480, 293],
+    [332, 2300, 460, 240]
+  ], 0x557063);
 
   /* =========================================================================
-   * 9. 101동 601호 거실 통창 프레임 & 유리 난간 (카메라 기준 고정)
+   * 10. 101동 601호 거실 통창 프레임 & 유리 난간 (카메라 기준 고정)
    * ========================================================================= */
   const frameGroup = new THREE.Group();
   const frameDark = new THREE.MeshStandardMaterial({ color: 0x242220, roughness: 0.6, metalness: 0.3 });
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd8ecfa, transparent: true, opacity: 0.14, roughness: 0.08, metalness: 0.1
+    color: 0xd8ecfa, transparent: true, opacity: 0.07, roughness: 0.08, metalness: 0.1
   });
 
-  // 거실 하단 유리 난간 (창밖 1.1m 전방)
-  const railGlass = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.05, 0.04), glassMat);
-  railGlass.position.set(0, -0.78, -1.65);
+  /* 눈높이 18.5m = 6층 바닥(약 -1.5m) + 앉은키/눈높이(약 1.5m) 기준.
+     난간·창틀은 모두 눈 아래/위에 두어 시야 한가운데를 가로막지 않게 합니다. */
+  const FLOOR_Y = -1.5;               // 눈높이 기준 6층 거실 바닥
+  const SILL_Y = FLOOR_Y + 0.45;      // 창 하단 창틀 (바닥 +0.45m)
+  const RAIL_Y = FLOOR_Y + 1.10;      // 유리 난간 상단 (바닥 +1.10m)
+  const HEAD_Y = FLOOR_Y + 2.35;      // 창 상단 (바닥 +2.35m)
+
+  // 거실 하단 유리 난간
+  const FRAME_Z = -2.6;               // 거실 창호면 (눈에서 약 2.6m 앞)
+  const railGlass = new THREE.Mesh(new THREE.BoxGeometry(5.6, RAIL_Y - SILL_Y, 0.04), glassMat);
+  railGlass.position.set(0, (RAIL_Y + SILL_Y) / 2, FRAME_Z);
   frameGroup.add(railGlass);
 
-  const railBar = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.06, 0.08), frameDark);
-  railBar.position.set(0, -0.25, -1.65);
+  const railBar = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 0.08), frameDark);
+  railBar.position.set(0, RAIL_Y, FRAME_Z);
   frameGroup.add(railBar);
 
   // 좌우 수직 창호 분할 바 (3분할 파노라마 창)
   [-2.35, -1.25, 1.25, 2.35].forEach((fx, i) => {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(i === 0 || i === 3 ? 0.14 : 0.045, 3.4, 0.12), frameDark);
-    bar.position.set(fx, 0.2, -1.45);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(i === 0 || i === 3 ? 0.14 : 0.045, HEAD_Y - SILL_Y, 0.12), frameDark);
+    bar.position.set(fx, (HEAD_Y + SILL_Y) / 2, FRAME_Z);
     frameGroup.add(bar);
   });
   // 상단/하단 창틀
-  const topBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.22, 0.25), frameDark);
-  topBar.position.set(0, 1.52, -1.45);
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.16, 0.25), frameDark);
+  topBar.position.set(0, HEAD_Y, FRAME_Z);
   frameGroup.add(topBar);
-  const botBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.16, 0.28), frameDark);
-  botBar.position.set(0, -1.28, -1.45);
+  const botBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.14, 0.28), frameDark);
+  botBar.position.set(0, SILL_Y, FRAME_Z);
   frameGroup.add(botBar);
 
-  scene.add(frameGroup);
+  /* 창틀은 시선을 돌려도 항상 '창'으로 보이도록 카메라에 붙입니다. */
+  scene.add(camera);
+  camera.add(frameGroup);
 
   /* =========================================================================
-   * 10. 3D 지명 라벨 (카메라 투영)
+   * 11. 3D 지명 라벨 (카메라 투영)
    * ========================================================================= */
+  const LP = (az, dist, y) => { const p = P(az, dist); return new THREE.Vector3(p.x, y, p.z); };
   const LABEL_DATA = [
-    { pos: new THREE.Vector3(4, 2.5, -38), title: '디에이치 아델스타 배드민턴장', sub: '101동 정면 바로 앞 (약 38m)', cls: 'park' },
-    { pos: new THREE.Vector3(18, 3.8, -22), title: '단지 순환산책로 · 수경(워터가든)', sub: '1.5km 테마 산책로', cls: 'park' },
-    { pos: new THREE.Vector3(-8, 12, -80), title: '모터피트 · 매헌로3길 저층상가', sub: '2~4층 (6층에서 지붕 너머 조망)', cls: '' },
-    { pos: new THREE.Vector3(-12, 8, -124), title: '용말어린이공원', sub: '거실 정면 약 125m · 녹지 개방', cls: 'park' },
-    { pos: new THREE.Vector3(-58, 20, -116), title: 'CU · NH농협은행', sub: '용말공원 좌측 근린상가', cls: '' },
-    { pos: new THREE.Vector3(6, 30, -182), title: '맥앤티렉서스 · 매헌로 변 건물', sub: '용말공원 너머 5~9층 중층부', cls: '' },
-    { pos: new THREE.Vector3(-60, 44, -560), title: '코스트코 · 이마트 양재점 방면', sub: '양재대로 너머 상업지구', cls: 'far' },
-    { pos: new THREE.Vector3(263, 112, -744), title: '현대자동차 본사 (양재 사옥)', sub: '우전방 원경 스카이라인', cls: 'far' },
-    { pos: new THREE.Vector3(-44, 9, -8), title: '단지 옆 소공원', sub: '101동 좌측 인접', cls: 'park' },
-    { pos: new THREE.Vector3(-115, 23, -18), title: '서울시보건환경연구원', sub: '좌측 소공원 너머 (정면과 분리)', cls: 'far' },
-    { pos: new THREE.Vector3(36, 6, 4), title: '어린이놀이터', sub: '101동 우측 단지 내부', cls: 'park' },
-    { pos: new THREE.Vector3(78, 52, -26), title: '102동 (커튼월룩)', sub: '우측 배치 · 정면 시야 비차폐', cls: '' }
+    { pos: LP(100, 44, 2.5), title: '디에이치 아델스타 배드민턴장', sub: '101동 우측 단지 내부 (약 44m)', cls: 'park' },
+    { pos: LP(22, 32, 3.5), title: '단지 순환산책로 · 수경(워터가든)', sub: '1.5km 테마 산책로', cls: 'park' },
+    { pos: LP(50, 80, 12), title: '모터피트 · 매헌로3길 저층상가', sub: '지붕 10.5m · 6층에서 지붕 너머 조망', cls: '' },
+    { pos: LP(52, 126, 6), title: '용말어린이공원', sub: '거실 정면 약 125m · 녹지 개방', cls: 'park' },
+    { pos: LP(24, 74, 18), title: 'CU · NH농협은행', sub: '용말공원 좌측 근린상가', cls: '' },
+    { pos: LP(57, 620, 18), title: '엘앤티렉서스 · 양재 자동차매매단지', sub: '정면 0.6km · 5층', cls: '' },
+    { pos: LP(49, 1150, 22), title: '서울오토갤러리 · 자동차매매사업조합', sub: '정면 1.2km 중층부', cls: 'far' },
+    { pos: LP(40, 1400, 26), title: '코스트코 · 이마트 양재점 방면', sub: '정면 좌측 1.4km 상업지구', cls: 'far' },
+    { pos: LP(44, 880, 62), title: '양재역 · 서초 오피스 스카이라인', sub: '정면 원경 1.5km+', cls: 'far' },
+    { pos: LP(6, 2600, 110), title: '현대자동차 본사 (양재 사옥)', sub: '좌측 전방 2.6km 원경', cls: 'far' },
+    { pos: LP(7, 40, 9), title: '단지 옆 소공원', sub: '101동 좌측·정면 인접', cls: 'park' },
+    { pos: LP(70, 56, 9), title: '진경산수원', sub: '정면 우측 근경 · 단지 조경 연결', cls: 'park' },
+    { pos: LP(316, 150, 22), title: '서울시보건환경연구원', sub: '좌측 소공원 너머 (입구 교차로)', cls: 'far' },
+    { pos: LP(128, 32, 6), title: '어린이놀이터', sub: '101동 우측 단지 내부', cls: 'park' },
+    { pos: LP(148, 64, 52), title: '102동 (커튼월룩)', sub: '우측 후방 · 정면 시야 비차폐', cls: '' }
   ];
 
   const labelsLayer = document.getElementById('labelsLayer');
@@ -864,10 +977,8 @@
     if (!state.showLabels) return;
     const W = window.innerWidth, H = window.innerHeight;
     const v = new THREE.Vector3();
-    /* 임베드(작은 화면)에서는 가까운 라벨부터 놓고, 겹치는 라벨은 비켜 둡니다. */
-    const order = EMBED
-      ? labelEls.slice().sort((a, b) => a.pos.distanceTo(camera.position) - b.pos.distanceTo(camera.position))
-      : labelEls;
+    /* 가까운 라벨부터 놓고, 겹치는 라벨은 비켜 둡니다(임베드·전체화면 공통). */
+    const order = labelEls.slice().sort((a, b) => a.pos.distanceTo(camera.position) - b.pos.distanceTo(camera.position));
     const drawn = [];
     order.forEach(item => {
       v.copy(item.pos);
@@ -878,27 +989,25 @@
       }
       const x = (v.x * 0.5 + 0.5) * W;
       const y = (-v.y * 0.5 + 0.5) * H;
-      if (EMBED){
-        if (!item.size) item.size = { w: item.el.offsetWidth || 90, h: item.el.offsetHeight || 30 };
-        const hw = item.size.w / 2;
-        const cx = Math.min(Math.max(x, hw + 6), W - hw - 6);
-        item.el.style.left = cx + 'px';
-        item.el.style.top = y + 'px';
-        const box = { l: cx - hw, t: y - item.size.h, r: cx + hw, b: y };
-        const hit = drawn.some(p => box.l < p.r + 4 && box.r > p.l - 4 && box.t < p.b + 2 && box.b > p.t - 2);
-        if (hit){ item.el.style.opacity = '0'; return; }
-        drawn.push(box);
-        item.el.style.opacity = '1';
-        return;
+      if (!item.size) item.size = { w: item.el.offsetWidth || 90, h: item.el.offsetHeight || 30 };
+      const hw = item.size.w / 2;
+      const cx = Math.min(Math.max(x, hw + 6), W - hw - 6);
+      let ty = y, box = null;
+      for (const off of [0, -26, -52, -78, 26]){
+        const b = { l: cx - hw, t: y + off - item.size.h, r: cx + hw, b: y + off };
+        const hit = drawn.some(p => b.l < p.r + 4 && b.r > p.l - 4 && b.t < p.b + 2 && b.b > p.t - 2);
+        if (!hit){ box = b; ty = y + off; break; }
       }
-      item.el.style.left = x + 'px';
-      item.el.style.top = y + 'px';
-      item.el.style.opacity = (y > 75 && y < H - 140) ? '1' : '0.35';
+      if (!box){ item.el.style.opacity = '0'; return; }
+      drawn.push(box);
+      item.el.style.left = cx + 'px';
+      item.el.style.top = ty + 'px';
+      item.el.style.opacity = EMBED ? '1' : ((ty > 75 && ty < H - 140) ? '1' : '0.35');
     });
   }
 
   /* =========================================================================
-   * 11. 시간대 조명 프리셋 (아침 / 낮 / 노을 / 야경)
+   * 12. 시간대 조명 프리셋 (아침 / 낮 / 노을 / 야경)
    * ========================================================================= */
   const TIME_THEMES = {
     morning: {
@@ -941,7 +1050,7 @@
   applyTime('day');
 
   /* =========================================================================
-   * 12. 실시간 2D 배치 미니맵 (네이버 지도 21562.jpg 구도와 100% 동일)
+   * 13. 실시간 2D 배치 미니맵 (네이버 지도 21562.jpg 구도와 100% 동일)
    * ========================================================================= */
   const miniCanvas = document.getElementById('miniCanvas');
   const mctx = miniCanvas.getContext('2d');
@@ -952,56 +1061,79 @@
     mctx.fillStyle = '#141a22';
     mctx.fillRect(0, 0, W, H);
 
-    // 좌표 변환 (원점 101동을 하단 중앙에 배치)
+    /* 정면(북동 48°)을 위로 두는 단지 배치 미니맵 (1px ≈ 1.35m) */
     const ox = W * 0.50, oy = H * 0.72, s = 1.05;
-    const tx = x => ox + x * s;
-    const ty = z => oy + z * s;
-
-    // 용말어린이공원 (상단 정면)
-    mctx.fillStyle = 'rgba(81,131,72,0.55)';
-    mctx.fillRect(tx(-39), ty(-148), 54 * s, 48 * s);
-    // 소공원 (좌측)
-    mctx.fillRect(tx(-65), ty(-39), 42 * s, 62 * s);
-    // 배드민턴장 (101동 정면 바로 앞)
-    mctx.fillStyle = 'rgba(60,122,87,0.85)';
-    mctx.fillRect(tx(-8), ty(-47), 24 * s, 18 * s);
-
-    // 102동 (우측)
-    mctx.fillStyle = '#8b95a2';
-    mctx.fillRect(tx(55), ty(-35), 46 * s, 18 * s);
-    // 보건환경연구원 (좌측 끝)
-    mctx.fillStyle = '#6f7c8a';
-    mctx.fillRect(tx(-128), ty(-44), 24 * s, 52 * s);
+    const MX = (az, d) => {
+      const r = (az - FRONT_AZ) * Math.PI / 180;
+      return { x: ox + d * s * Math.sin(r), y: oy - d * s * Math.cos(r) };
+    };
+    const patch = (az, d, wM, dM, color) => {
+      const q = MX(az, d);
+      mctx.fillStyle = color;
+      mctx.fillRect(q.x - wM * s / 2, q.y - dM * s / 2, wM * s, dM * s);
+    };
+    // 소공원 · 진경산수원 · 용말어린이공원
+    patch(7, 40, 52, 46, 'rgba(93,139,78,0.62)');
+    patch(70, 56, 32, 26, 'rgba(88,138,75,0.62)');
+    patch(52, 126, 56, 50, 'rgba(81,131,72,0.5)');
+    // 매헌로3길 저층상가 줄
+    patch(48, 80, 80, 12, 'rgba(219,183,120,0.5)');
+    // 102동 · 보건환경연구원
+    patch(148, 64, 46, 18, 'rgba(139,149,162,0.9)');
+    patch(316, 150, 26, 44, 'rgba(111,124,138,0.85)');
     // 101동 (현재 위치)
-    mctx.fillStyle = '#d6a96c';
-    mctx.fillRect(tx(-14), ty(-5), 28 * s, 12 * s);
+    patch(48, 8, 26, 13, '#d6a96c');
 
     // 실시간 시야각 부채꼴
-    const lookAngle = -Math.PI / 2 - state.yaw * Math.PI / 180;
+    const viewAz = state.az - state.yaw;
+    const lookAngle = -Math.PI / 2 + (viewAz - FRONT_AZ) * Math.PI / 180;
     const halfFov = (state.fov * 0.5) * Math.PI / 180;
     mctx.fillStyle = 'rgba(214,169,108,0.28)';
     mctx.beginPath();
     mctx.moveTo(ox, oy);
-    mctx.arc(ox, oy, 130, lookAngle - halfFov, lookAngle + halfFov);
+    mctx.arc(ox, oy, 132, lookAngle - halfFov, lookAngle + halfFov);
     mctx.closePath();
     mctx.fill();
 
     // 라벨
-    mctx.fillStyle = '#eaf2e8';
-    mctx.font = '700 18px Pretendard, sans-serif';
     mctx.textAlign = 'center';
-    mctx.fillText('용말공원', tx(-12), ty(-120));
-    mctx.fillText('배드민턴', tx(4), ty(-34));
+    mctx.font = '700 17px Pretendard, sans-serif';
+    mctx.fillStyle = '#eaf2e8';
+    const ylab = MX(52, 126);
+    mctx.fillText('용말공원', ylab.x, ylab.y);
     mctx.fillStyle = '#b9d8b3';
-    mctx.fillText('소공원', tx(-44), ty(-6));
+    const slab = MX(7, 40);
+    mctx.fillText('소공원', slab.x, slab.y);
+    const jlab = MX(70, 56);
+    mctx.fillText('진경산수원', jlab.x, jlab.y);
+    mctx.fillStyle = '#ffd9a6';
+    const rlab = MX(48, 76);
+    mctx.fillText('매헌로3길 상가', rlab.x, rlab.y);
     mctx.fillStyle = '#cfd8e3';
-    mctx.fillText('102동', tx(78), ty(-22));
+    const blab = MX(148, 64);
+    mctx.fillText('102동', blab.x, blab.y);
     mctx.fillStyle = '#ffd599';
-    mctx.fillText('101동(601)', ox, oy + 26);
+    mctx.fillText('101동(601)', ox, oy + 24);
+
+    // 나침반 (화면 위 = 북동 48° → N은 위에서 48° 반시계)
+    const ccx = W - 40, ccy = 42, cr = 26;
+    mctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    mctx.lineWidth = 1.5;
+    mctx.beginPath(); mctx.arc(ccx, ccy, cr, 0, Math.PI * 2); mctx.stroke();
+    const na = -48 * Math.PI / 180;
+    mctx.strokeStyle = '#ff8a7a';
+    mctx.lineWidth = 3;
+    mctx.beginPath();
+    mctx.moveTo(ccx, ccy);
+    mctx.lineTo(ccx + Math.sin(na) * cr * 0.82, ccy - Math.cos(na) * cr * 0.82);
+    mctx.stroke();
+    mctx.fillStyle = '#ff8a7a';
+    mctx.font = '700 15px Pretendard, sans-serif';
+    mctx.fillText('N', ccx + Math.sin(na) * (cr + 10), ccy - Math.cos(na) * (cr + 10) + 5);
   }
 
   /* =========================================================================
-   * 13. 마우스/터치 3D 회전 & 컨트롤 연동
+   * 14. 마우스/터치 3D 회전 & 컨트롤 연동
    * ========================================================================= */
   let dragging = false, lastX = 0, lastY = 0;
   wrap.addEventListener('pointerdown', e => {
@@ -1030,14 +1162,15 @@
 
   // 시점 프리셋
   const CAM_PRESETS = {
-    front: { yaw: 0, pitch: -4, msg: '거실 정면: <b>배드민턴장 · 순환산책로 → 매헌로3길 저층상가 너머 용말어린이공원 · 양재 스카이라인</b> (정면 동간 막힘 없음)' },
-    down:  { yaw: 2, pitch: -28, msg: '6층 하향 시야: <b>1.5km 순환산책로, 워터가든 수경, 티하우스 파고라, 배드민턴장</b>이 발아래로 내려다보입니다.' },
-    left:  { yaw: 78, pitch: -5, msg: '좌측 시야: <b>단지 옆 소공원</b> 녹지가 바로 이어지고, 그 너머로 <b>서울시보건환경연구원</b>이 보입니다.' },
-    right: { yaw: -62, pitch: 2, msg: '우측 시야: <b>어린이놀이터</b>와 <b>102동 커튼월룩 타워</b>가 측면으로 자리해 정면 조망을 가리지 않습니다.' }
+    front: { yaw: 0, pitch: -4, msg: '거실 정면(북동 48°): <b>소공원·진경산수원 → 매헌로3길 저층상가·모터피트 지붕 너머 → 용말어린이공원 → 엘앤티렉서스·서울오토갤러리·양재 스카이라인</b> (정면을 막는 앞동 없음)' },
+    down:  { yaw: 2, pitch: -28, msg: '6층 하향 시야: <b>순환산책로, 워터가든 수경, 티하우스 파고라, 소공원 수목</b>이 발아래로 내려다보입니다.' },
+    left:  { yaw: 76, pitch: -3, msg: '좌측(북서 318°): <b>단지 옆 소공원</b> 녹지가 이어지고, 그 너머로 <b>서울시보건환경연구원</b>과 입구 교차로가 보입니다.' },
+    right: { yaw: -74, pitch: 0, msg: '우측(남동 138°): <b>배드민턴장·어린이놀이터</b>와 <b>102동 커튼월룩 타워</b>가 측면·후방으로 자리해 정면 조망을 가리지 않습니다.' }
   };
 
   function setCamPreset(key){
     const p = CAM_PRESETS[key];
+    if (!p) return;
     state.targetYaw = p.yaw;
     state.targetPitch = p.pitch;
     document.getElementById('viewSummary').innerHTML = p.msg;
@@ -1052,12 +1185,15 @@
     b.addEventListener('click', () => {
       applyTime(b.dataset.time);
       document.querySelectorAll('#timePresets .seg').forEach(x => x.classList.toggle('active', x === b));
+      /* 시간대를 3D에서 바꿔도 2D 조망 카드가 같은 시간대로 맞춰지게 부모에 알립니다. */
+      try { parent.postMessage({ type: 'v3d-time', time: b.dataset.time }, '*'); } catch (err) {}
     });
   });
 
   document.getElementById('rngHeight').addEventListener('input', e => {
     state.eyeHeight = Number(e.target.value);
     document.getElementById('valHeight').textContent = state.eyeHeight.toFixed(1) + ' m';
+    try { parent.postMessage({ type: 'v3d-eye', eye: state.eyeHeight }, '*'); } catch (err) {}
   });
   document.getElementById('rngFov').addEventListener('input', e => {
     state.fov = Number(e.target.value);
@@ -1099,14 +1235,44 @@
     else if (e.key === 'f' || e.key === 'F') document.getElementById('btnFs').click();
   });
 
-  window.addEventListener('resize', () => {
+  function resizeRenderer(){
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+  window.addEventListener('resize', resizeRenderer);
+  if (window.ResizeObserver) new ResizeObserver(resizeRenderer).observe(wrap);
+
+  /* =========================================================================
+   * 14-b. 부모(index.html)와 방위·눈높이·시간대·지명 표기 동기화
+   * ========================================================================= */
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || d.type !== 'v3d-state') return;
+    if (typeof d.az === 'number' && isFinite(d.az)) state.az = d.az;
+    if (typeof d.eye === 'number' && isFinite(d.eye)){
+      state.eyeHeight = d.eye;
+      const r = document.getElementById('rngHeight');
+      if (r){
+        r.value = String(Math.min(Number(r.max), Math.max(Number(r.min), d.eye)));
+        document.getElementById('valHeight').textContent = Number(d.eye).toFixed(1) + ' m';
+      }
+    }
+    if (d.time && TIME_THEMES[d.time]){
+      applyTime(d.time);
+      document.querySelectorAll('#timePresets .seg').forEach(x => x.classList.toggle('active', x.dataset.time === d.time));
+    }
+    if (typeof d.dist === 'number' && isFinite(d.dist)) layoutShopRow(d.dist);
+    if (typeof d.labels === 'boolean'){
+      state.showLabels = d.labels;
+      const b = document.getElementById('btnLabels');
+      b.classList.toggle('active', d.labels);
+      b.textContent = d.labels ? '지명 라벨 ON' : '지명 라벨 OFF';
+    }
   });
 
   /* =========================================================================
-   * 14. 렌더 루프
+   * 15. 렌더 루프
    * ========================================================================= */
   const readout = document.getElementById('angleReadout');
   function animate(){
@@ -1115,11 +1281,10 @@
     state.pitch += (state.targetPitch - state.pitch) * 0.12;
 
     camera.position.set(0, state.eyeHeight, 0);
-    frameGroup.position.set(0, state.eyeHeight, 0);
 
     const euler = new THREE.Euler(
       THREE.MathUtils.degToRad(state.pitch),
-      THREE.MathUtils.degToRad(state.yaw),
+      THREE.MathUtils.degToRad((FRONT_AZ - state.az) + state.yaw),
       0, 'YXZ'
     );
     camera.quaternion.setFromEuler(euler);

@@ -360,13 +360,13 @@
             <rect x="250" y="210" width="990" height="650" rx="10" fill="#fff" stroke="#1d1b18" stroke-width="8"/>
             <!-- 북측 창호 표기 -->
             <rect x="740" y="205" width="210" height="12" fill="#4f82a8"/>
-            <text x="845" y="185" text-anchor="middle" font-size="24" fill="#4f82a8" font-weight="700">북측 맞통풍 창 (장군마을3길 · 우면산 · 양재동 방면)</text>
+            <text x="845" y="185" text-anchor="middle" font-size="24" fill="#4f82a8" font-weight="700">후면 맞통풍 창 (과천 주암지구 · 관악산 방면)</text>
             <!-- 남측 4Bay 창호 표기 -->
             <rect x="290" y="854" width="190" height="14" fill="#a97c46"/>
             <rect x="515" y="854" width="180" height="14" fill="#a97c46"/>
             <rect x="730" y="854" width="275" height="14" fill="#a97c46"/>
             <rect x="1040" y="854" width="175" height="14" fill="#a97c46"/>
-            <text x="745" y="908" text-anchor="middle" font-size="26" fill="#7f5a2d" font-weight="700">전면 4Bay 주창 (거실·침실 · 단지 조경 · 앞동 · 청계산/주암지구 방면)</text>
+            <text x="745" y="908" text-anchor="middle" font-size="26" fill="#7f5a2d" font-weight="700">전면 4Bay 주창 (소공원 · 매헌로3길 상가 · 용말공원 · 양재 방면)</text>
 
             <!-- 구획선 -->
             <line x1="500" y1="530" x2="500" y2="860" stroke="#1d1b18" stroke-width="5"/>
@@ -408,7 +408,7 @@
 
       <div class="plan-foot">
         <span class="legend"><i></i>현재 시선 방향 (실시간 연동)</span>
-        <span id="planBearingText">거실 기준 방위: 남동향 158°</span>
+        <span id="planBearingText">거실 기준 방위: 북동 48° · 주방(후면): 남서 228°</span>
       </div>
     </section>
 
@@ -456,13 +456,13 @@
         <div class="calib-head">
           <div class="calib-title">
             101동 601호 실측 보정
-            <span class="tag" id="bearingSummary">거실 158° (남남동) · 6층 눈높이 18.5m</span>
+            <span class="tag" id="bearingSummary">거실 48° (북동) · 6층 눈높이 18.5m</span>
           </div>
           <div class="presets">
-            <button type="button" class="preset-btn" data-az="145">남동 145°</button>
-            <button type="button" class="preset-btn active" data-az="158">남남동 158°</button>
-            <button type="button" class="preset-btn" data-az="180">정남 180°</button>
-            <button type="button" class="preset-btn" data-az="202">남남서 202°</button>
+            <button type="button" class="preset-btn" data-az="38">북동 38°</button>
+            <button type="button" class="preset-btn active" data-az="48">북동 48°</button>
+            <button type="button" class="preset-btn" data-az="58">동북동 58°</button>
+            <button type="button" class="preset-btn" data-az="78">정동 78°</button>
             <button type="button" class="preset-btn" data-time="9">오전</button>
             <button type="button" class="preset-btn active" data-time="13.5">낮</button>
             <button type="button" class="preset-btn" data-time="17.3">노을</button>
@@ -472,16 +472,16 @@
 
         <div class="calib-grid">
           <div class="ctrl">
-            <label><span>거실 기준 방위각</span><b id="valAz">158° (남남동)</b></label>
-            <input type="range" id="rngAz" min="120" max="240" step="1" value="158">
+            <label><span>거실 기준 방위각</span><b id="valAz">48° (북동)</b></label>
+            <input type="range" id="rngAz" min="20" max="90" step="1" value="48">
           </div>
           <div class="ctrl">
-            <label><span>앞동 이격거리</span><b id="valDist">52m</b></label>
-            <input type="range" id="rngDist" min="25" max="110" step="1" value="52">
+            <label><span>정면 저층상가 거리 (모터피트 라인)</span><b id="valDist">82m</b></label>
+            <input type="range" id="rngDist" min="45" max="120" step="1" value="82">
           </div>
           <div class="ctrl">
-            <label><span>앞동 좌우 위치 (통경축)</span><b id="valOffset">우측 +24° (시야 개방)</b></label>
-            <input type="range" id="rngOffset" min="-42" max="42" step="1" value="24">
+            <label><span>저층상가 좌우 위치 (통경축)</span><b id="valOffset">정면 0°</b></label>
+            <input type="range" id="rngOffset" min="-42" max="42" step="1" value="0">
           </div>
           <div class="ctrl">
             <label><span>6층 눈높이(단차 포함)</span><b id="valEye">18.5m</b></label>
@@ -506,7 +506,7 @@
 
   <nav class="timeline" id="timeline" aria-label="공간 선택"></nav>
   <div class="footnote">
-    <span>※ 지형·랜드마크 방위는 경기도 과천시 주암동 63-9 실제 좌표(37.4608°N, 127.0328°E) 기준이며, 단지배치도상 101동 미세 각도·앞동 거리는 상단 슬라이더로 즉시 보정할 수 있습니다.</span>
+    <span>※ 방위는 단지배치도·네이버 지도 나침반 실측 기준입니다. 101동 1호 라인 거실 정면은 <b>북동 48°</b>이며, 앞동 없이 소공원·매헌로3길 저층상가·용말어린이공원·양재 방면으로 열립니다. 상단 슬라이더로 미세 각도·상가 거리를 즉시 보정할 수 있습니다.</span>
     <span>← → 공간 이동 · 드래그 시선 회전 · F 전체화면</span>
   </div>
 </div>
@@ -525,14 +525,23 @@ const SITE = {
 
 const MOUNTAIN_RIDGES = [
   {
+    name: '대모산·구룡산 능선 (정면 원경)',
+    short: '대모산',
+    colorDay: [74, 100, 112],
+    points: [
+      [16, 2900, 140], [26, 2600, 200], [34, 2500, 250],
+      [44, 2600, 293], [56, 2300, 300], [68, 2400, 306],
+      [80, 2700, 250], [92, 3000, 190]
+    ]
+  },
+  {
     name: '청계산 능선 (옥녀봉~매봉~이수봉)',
     short: '청계산',
     colorDay: [78, 102, 114],
     points: [
-      [88, 4200, 210], [98, 3900, 285], [108, 3300, 375],
-      [120, 3400, 440], [132, 3700, 582],
-      [144, 4100, 545], [156, 4600, 470],
-      [168, 5200, 340], [180, 5600, 220], [192, 5400, 165]
+      [116, 3600, 280], [130, 3900, 420], [142, 4100, 545],
+      [156, 3700, 582],
+      [168, 4200, 470], [180, 4600, 340], [192, 5200, 220]
     ]
   },
   {
@@ -540,9 +549,9 @@ const MOUNTAIN_RIDGES = [
     short: '관악산',
     colorDay: [86, 106, 120],
     points: [
-      [218, 5600, 175], [232, 5200, 310], [246, 4900, 480],
-      [258, 4800, 632],
-      [270, 4700, 540], [282, 4600, 390], [294, 4300, 230]
+      [218, 5600, 175], [232, 5200, 310], [244, 4900, 480],
+      [254, 4800, 632],
+      [266, 4700, 540], [278, 4600, 390], [290, 4400, 230]
     ]
   },
   {
@@ -550,25 +559,38 @@ const MOUNTAIN_RIDGES = [
     short: '우면산',
     colorDay: [72, 98, 96],
     points: [
-      [298, 2500, 150], [312, 2200, 240], [326, 2100, 293],
-      [340, 2200, 235], [354, 2400, 160], [6, 2700, 115]
+      [298, 2500, 150], [308, 2200, 240], [318, 2100, 293],
+      [328, 2200, 235], [338, 2500, 160], [350, 2700, 120]
     ]
   }
 ];
 
+/* 101동 1호 라인 거실 정면 = 북동 약 48° (단지배치도·네이버 지도 나침반 실측)
+   정면: 소공원·진경산수원(근경) → 매헌로3길 저층상가·모터피트(10.5m) → 용말어린이공원(중경)
+        → 엘앤티렉서스·서울오토갤러리·양재 스카이라인(원경). 정면을 막는 앞동 없음. */
 const LANDMARKS = [
-  { az: 356, dist: 165, h: 20, wDeg: 14, kind: 'public', label: '서울시보건환경연구원 · 장군마을3길', sub: '북측 약 165m' },
-  { az: 326, dist: 2100, h: 251, wDeg: 0, kind: 'peak', label: '우면산 (293m)', sub: '북서 2.1km' },
-  { az: 24, dist: 950, h: 26, wDeg: 8, kind: 'commercial', label: '코스트코 · 이마트 양재점', sub: '북북동 약 1.0km' },
-  { az: 35, dist: 1100, h: 18, wDeg: 10, kind: 'park', label: '매헌시민의숲 · 양재천', sub: '북동 약 1.1km' },
-  { az: 47, dist: 1320, h: 102, wDeg: 6.5, kind: 'hq', label: '현대자동차 본사 (양재 사옥)', sub: '북동 약 1.3km' },
-  { az: 58, dist: 1550, h: 68, wDeg: 12, kind: 'city', label: '양재IC · 서초 오피스 스카이라인', sub: '북동 1.5km+' },
-  { az: 108, dist: 3300, h: 333, wDeg: 0, kind: 'peak', label: '청계산 옥녀봉 (375m)', sub: '동남동 3.3km' },
-  { az: 132, dist: 3700, h: 540, wDeg: 0, kind: 'peak', label: '청계산 매봉 (582m)', sub: '남동 3.7km' },
-  { az: 112, dist: 1250, h: 48, wDeg: 11, kind: 'apt', label: '서초포레스타 · 내곡 방면', sub: '동남동 1.2km' },
-  { az: 178, dist: 680, h: 42, wDeg: 22, kind: 'juam', label: '과천 주암지구 (남측 개발예정·녹지축)', sub: '정남 0.6~1.2km' },
-  { az: 208, dist: 920, h: 28, wDeg: 14, kind: 'low', label: '주암동 저층 주거·화훼단지 방향', sub: '남남서 0.9km' },
-  { az: 258, dist: 4800, h: 590, wDeg: 0, kind: 'peak', label: '관악산 연주대 (632m)', sub: '서남서 4.8km' }
+  /* 근경 — 정면 바로 앞 */
+  { az: 10, dist: 46, h: 12, wDeg: 44, kind: 'park', label: '단지 옆 소공원', sub: '정면 좌측 인접 · 보건환경연구원 입구 교차로' },
+  { az: 68, dist: 96, h: 11, wDeg: 24, kind: 'park', label: '진경산수원', sub: '정면 우측 근경 · 단지 조경과 연결' },
+  /* 정면 — 매헌로3길 저층상가 행은 drawStreetRow()가 그립니다 (중복 방지) */
+  /* 중경 */
+  { az: 52, dist: 125, h: 13, wDeg: 30, kind: 'park', label: '용말어린이공원', sub: '정면 125m · 녹지 개방' },
+  { az: 57, dist: 620, h: 16, wDeg: 9, kind: 'low', label: '엘앤티렉서스 · 양재 자동차매매단지', sub: '정면 0.6km · 5층' },
+  { az: 49, dist: 1150, h: 20, wDeg: 12, kind: 'low', label: '서울오토갤러리 · 자동차매매사업조합', sub: '정면 1.2km 중층부' },
+  /* 원경 — 양재 생활권 */
+  { az: 40, dist: 1400, h: 24, wDeg: 9, kind: 'commercial', label: '코스트코 · 이마트 양재점', sub: '정면 좌측 1.4km' },
+  { az: 44, dist: 1500, h: 55, wDeg: 13, kind: 'city', label: '양재역 · 서초 오피스 스카이라인', sub: '정면 1.5km+' },
+  { az: 6, dist: 2600, h: 102, wDeg: 5, kind: 'hq', label: '현대자동차 본사 (양재 사옥)', sub: '좌측 전방 2.6km' },
+  { az: 20, dist: 1450, h: 16, wDeg: 10, kind: 'park', label: '매헌시민의숲 · 양재천', sub: '좌측 전방 1.45km' },
+  /* 우측 후방 — 단지 내 102동 */
+  { az: 148, dist: 62, h: 86, wDeg: 24, kind: 'apt', label: '102동 (커튼월룩)', sub: '우측 후방 · 정면 시야 비차폐' },
+  /* 좌측 — 보건환경연구원 입구 교차로 */
+  { az: 322, dist: 150, h: 18, wDeg: 16, kind: 'public', label: '서울시보건환경연구원', sub: '좌측 150m' },
+  /* 후면 방향 */
+  { az: 205, dist: 720, h: 40, wDeg: 20, kind: 'juam', label: '과천 주암지구 (개발예정)', sub: '후면 0.7km' },
+  { az: 160, dist: 3700, h: 582, wDeg: 0, kind: 'peak', label: '청계산 매봉 (582m)', sub: '우측 후방 3.7km' },
+  { az: 318, dist: 2100, h: 293, wDeg: 0, kind: 'peak', label: '우면산 (293m)', sub: '좌측 2.1km' },
+  { az: 254, dist: 4800, h: 632, wDeg: 0, kind: 'peak', label: '관악산 연주대 (632m)', sub: '후면 좌측 4.8km' }
 ];
 
 /* ============================================================================
@@ -584,55 +606,55 @@ const ROOMS = [
   {
     id:'02', name:'복도 · 맞통풍 축', en:'Central Axis', x:630, y:550, planAngle:-2, len:185, spread:36,
     hasWindow:true, relAz:0,
-    chips:['4Bay 판상형','남↔북 맞통풍'],
-    descFn: (st) => `거실 전면창(<b>${dirKr(st.livingAz)} ${st.livingAz}°</b>)과 주방 후면창(<b>${dirKr(normDeg(st.livingAz+180))} ${normDeg(st.livingAz+180)}°</b>)이 일직선으로 마주 보는 구조입니다. 남측 주암·청계산 바람길과 북측 우면산·양재천 방향 공기가 그대로 관통합니다.`
+    chips:['4Bay 판상형','전면↔후면 맞통풍'],
+    descFn: (st) => `거실 전면창(<b>${dirKr(st.livingAz)} ${st.livingAz}°</b>)과 주방 후면창(<b>${dirKr(normDeg(st.livingAz+180))} ${normDeg(st.livingAz+180)}°</b>)이 일직선으로 마주 보는 구조입니다. 정면 소공원·양재천 쪽 바람길과 후면 과천 주암지구·관악산 자락 공기가 그대로 관통합니다.`
   },
   {
     id:'03', name:'침실 3', en:'Bedroom 3', x:390, y:690, planAngle:90, len:180, spread:42,
     hasWindow:true, relAz:-4,
     chips:['전면 4Bay','6층 눈높이 조망'],
-    descFn: (st) => `거실과 같은 <b>${dirKr(st.livingAz)}</b> 전면축에 놓인 침실 3입니다. 6층(지상 약 ${st.eyeHeight}m) 높이로 단지 내부 조경 수목 상단부가 시야 하단에 깔리고, 앞동(${st.frontDist}m)과 인동 사이 통경축 너머로 ${frontFarDesc(st.livingAz)} 방향이 열립니다.`
+    descFn: (st) => `거실과 같은 <b>${dirKr(st.livingAz)}</b> 전면축에 놓인 침실 3입니다. 6층(지상 약 ${st.eyeHeight}m) 높이로 소공원 수목 상단부가 시야 하단에 깔리고, 매헌로3길 저층상가(${st.frontDist}m, ${st.frontH}m) 지붕 너머로 ${frontFarDesc(st.livingAz)} 방향이 열립니다.`
   },
   {
     id:'04', name:'침실 2', en:'Bedroom 2', x:600, y:690, planAngle:90, len:180, spread:42,
     hasWindow:true, relAz:-2,
     chips:['전면 4Bay','채광 우수'],
-    descFn: (st) => `거실 바로 옆 전면 배치 방으로, 창밖 방향은 거실과 동일한 <b>${dirKr(st.livingAz)} (${st.livingAz}°)</b>입니다. 6층 특성상 고층보다 단지 수목의 초록빛이 가깝게 들어오며, 앞동 좌우 위치에 따라 원경 개방감이 달라집니다.`
+    descFn: (st) => `거실 바로 옆 전면 배치 방으로, 창밖 방향은 거실과 동일한 <b>${dirKr(st.livingAz)} (${st.livingAz}°)</b>입니다. 6층 특성상 고층보다 소공원·진경산수원 수목의 초록빛이 가깝게 들어오고, 정면에 고층 앞동이 없어 지붕 너머 원경까지 시야가 이어집니다.`
   },
   {
     id:'05', name:'주방 · 식당', en:'Kitchen & Dining', x:830, y:455, planAngle:-90, len:210, spread:46,
     hasWindow:true, relAz:180,
-    chips:['후면 북측창','장군마을3길 · 양재동 방면'],
+    chips:['후면 남서측창','과천 주암지구 · 관악산 방면'],
     descFn: (st) => {
       const bAz = normDeg(st.livingAz + 180);
-      return `거실의 정반대편(<b>${dirKr(bAz)} ${bAz}°</b>)을 바라보는 주방 개수대 창입니다. <b>실제 양재동 생활권(코스트코·이마트 양재점, 현대차 본사, 매헌시민의숲)과 우면산, 장군마을3길·서울시보건환경연구원</b>은 남측 거실이 아니라 바로 이 <b>북측 창 방향</b>에 자리합니다.`;
+      return `거실의 정반대편(<b>${dirKr(bAz)} ${bAz}°</b>)을 바라보는 주방 개수대 창입니다. 이쪽은 단지 내 109동·주차장과 <b>과천 주암지구 개발예정지, 장군마을 저층 주거지, 원경 관악산 자락</b>이 이어집니다. 양재동 생활권(코스트코·이마트 양재점, 현대차 본사, 매헌시민의숲)은 이 창이 아니라 <b>반대편 거실 정면(북동 48°) 방향</b>입니다.`;
     }
   },
   {
     id:'06', name:'거실', en:'Living Room', x:845, y:620, planAngle:90, len:240, spread:56,
     hasWindow:true, relAz:0,
-    chips:['3.6 × 4.5m 통창','6층 실측 조망'],
+    chips:['3.6 × 4.5m 통창','소공원·양재 방면 6층 실측'],
     descFn: (st) => {
       const az = st.livingAz;
       const openText = Math.abs(st.frontOffset) >= 16
-        ? `앞동이 시선에서 <b>${st.frontOffset > 0 ? '우측' : '좌측'} ${Math.abs(st.frontOffset)}°</b> 비켜서 있어 정면 통경축으로 원경이 시원하게 열립니다.`
-        : `앞동이 정면 가까이에 위치해 <b>이격거리 ${st.frontDist}m</b> 기준 6층 눈높이에서 앞동 중저층 파사드가 시야 중심에 걸립니다.`;
-      return `<b>101동 601호(6층·눈높이 약 ${st.eyeHeight}m)</b> 거실 통창의 실제 기준 방위(<b>${dirKr(az)} ${az}°</b>) 시뮬레이션입니다. 발아래 근경은 단지 조경 수목과 수경·보행로가 채우고, ${openText} 원경은 ${frontFarDesc(az)} 방면으로 이어집니다(양재동 대형마트·오피스는 반대편 북측 주방 방향입니다).`;
+        ? `저층상가가 시선에서 <b>${st.frontOffset > 0 ? '우측' : '좌측'} ${Math.abs(st.frontOffset)}°</b> 비켜 있어 정면 통경축으로 원경이 시원하게 열립니다.`
+        : `매헌로3길 저층상가(${st.frontDist}m · 지붕 ${st.frontH}m)가 정면을 가로지르지만 6층 눈높이 ${st.eyeHeight}m보다 낮아 지붕 너머로 조망이 이어집니다.`;
+      return `<b>101동 601호(6층·눈높이 약 ${st.eyeHeight}m)</b> 거실 통창의 실제 기준 방위는 <b>${dirKr(az)} ${az}°</b>입니다. 발아래 근경은 소공원과 진경산수원 수목이 채우고, ${openText} 중경으로 용말어린이공원, 원경으로 ${frontFarDesc(az)} 방면이 이어집니다(정면을 막는 앞동 없음).`;
     }
   },
   {
     id:'07', name:'안방', en:'Master Bedroom', x:1155, y:610, planAngle:92, len:230, spread:46,
     hasWindow:true, relAz:4,
     chips:['침실 1 · 전면 발코니','6층 수목뷰'],
-    descFn: (st) => `거실 우측 끝단에 배치된 안방입니다. 기존 잘못된 설명과 달리 양재동 상가·대형마트는 반대편 북쪽에 있으며, 실제 안방 발코니 창(<b>${dirKr(normDeg(st.livingAz+4))}</b>)에서는 단지 조경과 ${frontFarDesc(normDeg(st.livingAz+4))} 방향 스카이라인이 조망됩니다.`
+    descFn: (st) => `거실 우측 끝단에 배치된 안방입니다. 안방 발코니 창(<b>${dirKr(normDeg(st.livingAz+4))} ${normDeg(st.livingAz+4)}°</b>)도 거실과 같은 북동 전면축이라, 진경산수원 녹지와 ${frontFarDesc(normDeg(st.livingAz+4))} 방향이 그대로 조망됩니다.`
   },
   {
     id:'08', name:'드레스룸', en:'Dressing Room', x:1150, y:372, planAngle:-90, len:95, spread:56,
     hasWindow:true, relAz:180,
-    chips:['북측 환기창','우면산·소공원 방면'],
+    chips:['후면 환기창','주암지구·관악산 방면'],
     descFn: (st) => {
       const bAz = normDeg(st.livingAz + 180);
-      return `주방과 같은 <b>${dirKr(bAz)} (${bAz}°)</b> 방향의 소형 환기창입니다. 6층 높이에서 장군마을3길과 북측 소공원·서울시보건환경연구원 방면, 멀리 우면산·양재동 방향의 채광과 환기를 확보합니다.`;
+      return `주방과 같은 <b>${dirKr(bAz)} (${bAz}°)</b> 방향의 소형 환기창입니다. 6층 높이에서 단지 내부와 과천 주암지구 개발예정지, 멀리 관악산 자락 방향의 채광과 환기를 확보합니다.`;
     }
   }
 ];
@@ -642,11 +664,11 @@ const ROOMS = [
  * ============================================================================ */
 const state = {
   roomIdx: 5,
-  livingAz: 158,
+  livingAz: 48,
   panDeg: 0,
-  frontDist: 52,
-  frontOffset: 24,
-  frontFloors: 26,
+  frontDist: 82,
+  frontOffset: 0,
+  frontH: 10.5,
   eyeHeight: 18.5,
   hour: 13.5,
   showLabels: true,
@@ -665,10 +687,15 @@ function dirKr(deg){
 
 function frontFarDesc(deg){
   const d = normDeg(deg);
-  if (d >= 120 && d < 165) return '<b>청계산 능선(옥녀봉~매봉)</b>과 내곡·주암 녹지축';
-  if (d >= 165 && d < 198) return '<b>과천 주암지구(남측)</b>와 좌측 청계산·우측 관악산 사이 열린 축';
-  if (d >= 198 && d <= 245) return '<b>관악산 동쪽 자락</b>과 과천 주암동 남서측 방향';
-  return '주암동·양재동 일대';
+  if (d >= 12 && d < 34) return '<b>매헌시민의숲·양재천</b> 녹지축';
+  if (d >= 34 && d < 62) return '<b>엘앤티렉서스·서울오토갤러리</b>와 <b>양재 스카이라인</b>';
+  if (d >= 62 && d < 96) return '<b>구룡산·대모산</b> 능선';
+  if (d >= 96 && d < 150) return '<b>청계산 북서 자락</b>과 양재·내곡 녹지축';
+  if (d >= 150 && d < 195) return '<b>청계산 능선(매봉·이수봉)</b>';
+  if (d >= 195 && d < 225) return '<b>과천 주암지구(개발예정)</b>와 장군마을 저층 주거지';
+  if (d >= 225 && d <= 285) return '<b>관악산 동쪽 자락</b>과 과천 시가지';
+  if (d >= 285 && d < 345) return '<b>우면산 능선</b>과 서초 방면';
+  return '<b>소공원·양재동</b> 일대';
 }
 
 /* ============================================================================
@@ -812,7 +839,7 @@ function renderScene(){
       } else if (state.hour >= 16.5){
         ctx.fillStyle = `rgba(${Math.min(255,r+30)},${g},${Math.max(60,b-10)},0.88)`;
       } else {
-        ctx.fillStyle = `rgba(${r},${g},${b},0.84)`;
+        ctx.fillStyle = `rgba(${r},${g},${b},0.94)`;
       }
       ctx.fill();
     }
@@ -821,15 +848,21 @@ function renderScene(){
   // 대기 원근감 안개
   const hazeGrad = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 18);
   hazeGrad.addColorStop(0, 'rgba(255,255,255,0)');
-  hazeGrad.addColorStop(1, sky.haze);
+  hazeGrad.addColorStop(1, sky.isNight ? sky.haze : 'rgba(255,255,255,0.16)');
   ctx.fillStyle = hazeGrad;
   ctx.fillRect(0, horizonY - 40, W, 58);
 
   // 5) 중·원경 실제 랜드마크 건물군
   const sortedLM = [...LANDMARKS].sort((a, b) => b.dist - a.dist);
   const labelQueue = [];
+  let streetDrawn = false;
 
   sortedLM.forEach(lm => {
+    /* 정면 매헌로3길 저층상가(약 82m)는 먼 것부터 가까운 것 순서에 맞춰 한 번만 그립니다. */
+    if (!streetDrawn && lm.dist <= state.frontDist && Math.abs(angDiff(camAz, state.livingAz)) < 90){
+      streetDrawn = true;
+      drawStreetRow(W, H, camAz, azToX, elevToY, pxPerDegX, sky, labelQueue);
+    }
     const diff = angDiff(lm.az, camAz);
     if (Math.abs(diff) > FOV_X * 0.65) return;
 
@@ -858,11 +891,21 @@ function renderScene(){
         drawTinyWindows(cx + bw * 0.5 - tw + 3, yTop + 6, tw - 6, bh - 10, 2, 7, 'rgba(255,232,175,0.65)');
       }
     } else if (lm.kind === 'park'){
-      ctx.fillStyle = sky.isNight ? '#1b2c25' : '#4f7654';
-      for (let i = -3; i <= 3; i++){
-        ctx.beginPath();
-        ctx.arc(cx + i * (bw / 7), yBot - 5, 11 + (Math.abs(i) % 2) * 4, 0, Math.PI * 2);
-        ctx.fill();
+      /* 공원은 '수관 높이(lm.h)'까지 솟은 수목 띠로 그립니다 — 상가 지붕(10.5m) 너머로 초록이 보이게. */
+      ctx.fillStyle = sky.isNight ? '#1b2c25' : (state.hour >= 16.5 ? '#41563a' : '#4f7654');
+      const crownY = elevToY(Math.atan2(lm.h - state.eyeHeight, lm.dist) * 180 / Math.PI);
+      const bandH = Math.max(10, yBot - crownY);
+      const rows = 3;
+      const n = 7;
+      const r0 = Math.max(7, Math.min(15, (bw / n) * 0.95));
+      for (let r = 0; r < rows; r++){
+        const yy = crownY + (r * bandH) / rows * 0.85;
+        for (let i = 0; i < n; i++){
+          const xx = cx + (i - (n - 1) / 2) * (bw / n) + (r % 2 ? bw / (n * 2) : 0);
+          ctx.beginPath();
+          ctx.arc(xx, yy, r0 * (1 - r * 0.12), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     } else if (lm.kind === 'juam'){
       const blocks = 6;
@@ -904,11 +947,8 @@ function renderScene(){
     }
   });
 
-  // 6) 근경: 단지 내 앞동
+  // 6) 정면: 매헌로3길 저층상가 (앞동 없음 · 지붕 너머 조망) — 위 랜드마크 순서에서 함께 그림
   const isFrontView = Math.abs(angDiff(camAz, state.livingAz)) < 90;
-  if (isFrontView){
-    drawFrontBuilding(W, H, camAz, azToX, elevToY, pxPerDegX, sky, labelQueue);
-  }
 
   // 7) 최근경: 6층 아래 단지 조경 수목 + 수경 + 산책로
   drawComplexForeground(W, H, horizonY, elevToY, sky, isFrontView);
@@ -928,75 +968,77 @@ function renderScene(){
   renderRadar();
 }
 
-function drawFrontBuilding(W, H, camAz, azToX, elevToY, pxPerDegX, sky, labelQueue){
-  const bAz = normDeg(state.livingAz + state.frontOffset);
-  const diff = angDiff(bAz, camAz);
-  const bWidthM = 34;
-  const halfAng = Math.atan2(bWidthM / 2, state.frontDist) * 180 / Math.PI;
-  if (Math.abs(diff) > 65 + halfAng) return;
-
-  const bHeightM = state.frontFloors * 2.9;
-  const x1 = azToX(bAz - halfAng);
-  const x2 = azToX(bAz + halfAng);
-  const bw = x2 - x1;
-
-  const topElev = Math.atan2(bHeightM - state.eyeHeight, state.frontDist) * 180 / Math.PI;
-  const botElev = Math.atan2(-state.eyeHeight, state.frontDist) * 180 / Math.PI;
-  const yTop = elevToY(topElev);
-  const yBot = elevToY(botElev);
-  const bh = yBot - yTop;
-
-  const bodyGrad = ctx.createLinearGradient(x1, yTop, x2, yTop);
-  if (sky.isNight){
-    bodyGrad.addColorStop(0, '#1e242d');
-    bodyGrad.addColorStop(0.7, '#27303c');
-    bodyGrad.addColorStop(1, '#191f28');
-  } else {
-    bodyGrad.addColorStop(0, '#d5d2cb');
-    bodyGrad.addColorStop(0.75, '#c2bfb8');
-    bodyGrad.addColorStop(1, '#9d9a94');
-  }
-  ctx.fillStyle = bodyGrad;
-  ctx.fillRect(x1, yTop, bw, bh);
-
-  const cols = 6;
-  const floors = state.frontFloors;
-  const fh = bh / floors;
-  const cw = (bw - 14) / cols;
-
-  for (let f = 0; f < floors; f++){
-    const fy = yBot - (f + 1) * fh;
-    if (fy > H || fy + fh < -10) continue;
-    for (let c = 0; c < cols; c++){
-      const fx = x1 + 7 + c * cw;
-      const lit = sky.isNight && (((f * 13 + c * 7) % 5) === 0);
-      ctx.fillStyle = sky.isNight
-        ? (lit ? 'rgba(255,222,155,0.78)' : 'rgba(34,46,62,0.85)')
-        : 'rgba(72,96,116,0.58)';
-      ctx.fillRect(fx + 2, fy + fh * 0.2, cw - 4, fh * 0.62);
-    }
-  }
-
+function drawStreetRow(W, H, camAz, azToX, elevToY, pxPerDegX, sky, labelQueue){
+  /* 정면을 막는 앞동은 없습니다. 매헌로3길 저층상가(2~4층 · 지붕 10.5m)가
+     6층 눈높이(18.5m) 아래를 지나가고, 그 지붕 너머로 용말어린이공원과
+     엘앤티렉서스·서울오토갤러리·양재 스카이라인이 이어집니다. */
+  const blocks = [
+    { off: -18, w: 22, h: state.frontH - 2.0 },
+    { off: -2,  w: 26, h: state.frontH },
+    { off: 14,  w: 24, h: state.frontH + 1.0 },
+    { off: 31,  w: 20, h: state.frontH + 1.2 }
+  ];
+  const yBot = elevToY(Math.atan2(-state.eyeHeight, state.frontDist) * 180 / Math.PI);
   const sameFloorY = elevToY(0);
-  if (sameFloorY > yTop && sameFloorY < yBot){
+  let rowLeft = Infinity, rowRight = -Infinity;
+
+  blocks.forEach(b => {
+    const bAz = normDeg(state.livingAz + state.frontOffset + b.off);
+    if (Math.abs(angDiff(bAz, camAz)) > 84) return;
+    const half = Math.atan2(b.w / 2, state.frontDist) * 180 / Math.PI;
+    const x1 = azToX(bAz - half), x2 = azToX(bAz + half);
+    const yTop = elevToY(Math.atan2(b.h - state.eyeHeight, state.frontDist) * 180 / Math.PI);
+    const bh = Math.max(2, yBot - yTop);
+    rowLeft = Math.min(rowLeft, x1); rowRight = Math.max(rowRight, x2);
+
+    const g = ctx.createLinearGradient(x1, yTop, x1, yBot);
+    if (sky.isNight){ g.addColorStop(0, '#242b35'); g.addColorStop(1, '#161c25'); }
+    else { g.addColorStop(0, '#dad6cd'); g.addColorStop(1, '#b3ada1'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(x1, yTop, x2 - x1, bh);
+
+    /* 층별 창호 띠 (2~4층) */
+    const floors = Math.max(2, Math.round(b.h / 3.4));
+    const fh = bh / floors;
+    for (let f = 1; f < floors; f++){
+      const fy = yBot - f * fh;
+      const lit = sky.isNight;
+      ctx.fillStyle = lit
+        ? (f === 1 ? 'rgba(255,206,140,0.62)' : 'rgba(255,232,180,0.34)')
+        : 'rgba(84,104,120,0.52)';
+      ctx.fillRect(x1 + 3, fy - fh * 0.62, (x2 - x1) - 6, fh * 0.36);
+    }
+    /* 1층 셔터 · 간판 띠 */
+    ctx.fillStyle = sky.isNight ? 'rgba(255,196,120,0.28)' : 'rgba(150,132,108,0.32)';
+    ctx.fillRect(x1 + 3, yBot - fh * 0.5, (x2 - x1) - 6, fh * 0.22);
+
+    /* 지붕 파라핏 */
+    ctx.fillStyle = sky.isNight ? '#2e3742' : '#c7c1b4';
+    ctx.fillRect(x1 - 1.5, yTop - 3, (x2 - x1) + 3, 4);
+  });
+
+  if (rowLeft === Infinity) return;
+
+  /* 601호 6층 수평 눈높이 — 상가 지붕보다 위 */
+  if (sameFloorY > 0 && sameFloorY < H){
     ctx.save();
-    ctx.strokeStyle = 'rgba(226,198,159,0.75)';
-    ctx.setLineDash([4, 4]);
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(226,198,159,0.82)';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(x1, sameFloorY);
-    ctx.lineTo(x2, sameFloorY);
+    ctx.moveTo(Math.max(0, rowLeft - 14), sameFloorY);
+    ctx.lineTo(Math.min(W, rowRight + 14), sameFloorY);
     ctx.stroke();
     ctx.restore();
   }
 
-  const cx = (x1 + x2) * 0.5;
-  if (cx > 20 && cx < W - 20){
+  const cx = (Math.max(16, rowLeft) + Math.min(W - 16, rowRight)) * 0.5;
+  if (cx > 60 && cx < W - 60){
     labelQueue.push({
       x: cx,
-      y: Math.max(66, Math.min(sameFloorY - 12, H * 0.45)),
-      label: `단지 앞동 (이격 ${state.frontDist}m · ${state.frontFloors}F)`,
-      sub: '점선 = 601호 6층 수평 눈높이',
+      y: Math.min(H * 0.72, sameFloorY + 30),
+      label: `매헌로3길 저층상가 · 모터피트 · CU (이격 ${state.frontDist}m · 지붕 ${state.frontH}m)`,
+      sub: '점선 = 601호 6층 눈높이 18.5m · 지붕 너머 조망',
       priority: 3
     });
   }
@@ -1014,7 +1056,7 @@ function drawComplexForeground(W, H, horizonY, elevToY, sky, isFrontView){
   const count = 16;
   for (let i = 0; i <= count; i++){
     const tx = (i / count) * W + Math.sin(i * 2.1) * 18;
-    const r = 28 + (i % 3) * 12;
+    const r = 20 + (i % 3) * 9;
     const ty = Math.min(H - 12, treeTopY + 18 + (i % 4) * 9);
     ctx.fillStyle = sky.isNight
       ? (i % 2 ? '#142219' : '#1a2c20')
@@ -1099,7 +1141,7 @@ function drawLabels(items, W, H){
     let bx = Math.max(16, Math.min(W - tw - 16, it.x - tw / 2));
     let by = Math.max(74, Math.min(H * 0.78, it.y - th));
 
-    for (let tries = 0; tries < 4; tries++){
+    for (let tries = 0; tries < 8; tries++){
       const hit = placed.some(p => !(bx + tw + 6 < p.x || bx > p.x + p.w + 6 || by + th + 4 < p.y || by > p.y + p.h + 4));
       if (!hit) break;
       by -= (th + 6);
@@ -1196,11 +1238,12 @@ function renderRadar(){
 
   const tags = [
     { az: 0, text: 'N', col: '#ff8a7a', dist: 0.92 },
-    { az: 35, text: '양재', col: '#9ad0ff', dist: 0.72 },
-    { az: 135, text: '청계산', col: '#9be0a5', dist: 0.74 },
-    { az: 180, text: '주암', col: '#e2c69f', dist: 0.78 },
-    { az: 258, text: '관악', col: '#9be0a5', dist: 0.76 },
-    { az: 326, text: '우면', col: '#9be0a5', dist: 0.74 }
+    { az: 50, text: '양재', col: '#9ad0ff', dist: 0.74 },
+    { az: 148, text: '102', col: '#cfd8e3', dist: 0.62 },
+    { az: 160, text: '청계산', col: '#9be0a5', dist: 0.78 },
+    { az: 205, text: '주암', col: '#e2c69f', dist: 0.78 },
+    { az: 254, text: '관악', col: '#9be0a5', dist: 0.76 },
+    { az: 318, text: '우면', col: '#9be0a5', dist: 0.74 }
   ];
   rctx.font = '700 18px Pretendard, sans-serif';
   rctx.textAlign = 'center';
@@ -1223,11 +1266,39 @@ function renderRadar(){
 const pinsEl = $('#pins'), timelineEl = $('#timeline'), coneG = $('#coneG'), coneGrad = $('#coneGrad');
 const viewEl = $('#view'), viewImg = $('#viewImg'), stageInner = $('#stageInner'), planImg = $('#planImg');
 const viewwrapEl = document.querySelector('.viewwrap'), view3d = $('#view3d');
-let view3dStarted = false, view3dOn = false;
+let view3dStarted = false, view3dOn = false, from3d = false, force2d = false;
+
+/* 시간(시) → 3D 시간대 이름 */
+function hourToTime(h){
+  if (h >= 19.5 || h < 5.5) return 'night';
+  if (h >= 16.5) return 'sunset';
+  if (h < 10.2) return 'morning';
+  return 'day';
+}
+function syncTimeButtons(){
+  const t = hourToTime(state.hour);
+  const map = { 9: 'morning', 13.5: 'day', 17.3: 'sunset', 21: 'night' };
+  document.querySelectorAll('.preset-btn[data-time]').forEach(b => {
+    b.classList.toggle('active', map[Number(b.dataset.time)] === t);
+  });
+}
+
+/* 2D에서 바꾼 방위·눈높이·시간대·지명 표기를 3D 뷰어에 그대로 넘겨 두 화면을 일치시킵니다. */
+function push3dState(){
+  if (!view3dStarted || !view3d.contentWindow) return;
+  view3d.contentWindow.postMessage({
+    type: 'v3d-state',
+    az: state.livingAz,
+    eye: state.eyeHeight,
+    time: hourToTime(state.hour),
+    labels: state.showLabels,
+    dist: state.frontDist
+  }, location.origin);
+}
 
 /* 거실(06) + 실측 조망일 때만 3D 뷰어를 띄우고, 나머지는 기존 2D 조망·사진 그대로 둡니다. */
 function syncView3d(){
-  const use3d = ROOMS[state.roomIdx].id === '06' && !state.photoMode;
+  const use3d = ROOMS[state.roomIdx].id === '06' && !state.photoMode && !force2d;
   if (use3d && !view3dStarted){
     view3dStarted = true;
     viewEl.classList.add('loading');
@@ -1240,7 +1311,7 @@ function syncView3d(){
   view3dOn = use3d;
 }
 
-view3d.addEventListener('load', () => viewEl.classList.remove('loading'));
+view3d.addEventListener('load', () => { viewEl.classList.remove('loading'); push3dState(); });
 
 /* 3D 뷰어에 포커스가 있어도 페이지 단위 조작(공간 이동·전체화면)이 되게 받아 줍니다. */
 window.addEventListener('message', e => {
@@ -1248,6 +1319,26 @@ window.addEventListener('message', e => {
   if (e.data.type === 'v3d-prev') selectRoom(state.roomIdx - 1);
   else if (e.data.type === 'v3d-next') selectRoom(state.roomIdx + 1);
   else if (e.data.type === 'v3d-fs') toggleFs();
+  else if (e.data.type === 'v3d-time'){
+    const map = { morning: 9, day: 13.5, sunset: 17.3, night: 21 };
+    if (map[e.data.time] !== undefined){
+      state.hour = map[e.data.time];
+      syncTimeButtons();
+      from3d = true; updateUI(); from3d = false;
+    }
+  } else if (e.data.type === 'v3d-fallback'){
+    /* 3D(WebGL)를 못 여는 환경: 같은 자리에 2D 실측 조망을 그대로 보여 줍니다. */
+    force2d = true;
+    syncView3d();
+    resizeCanvas(); renderScene();
+  } else if (e.data.type === 'v3d-eye'){
+    const v = Number(e.data.eye);
+    if (isFinite(v)){
+      state.eyeHeight = Math.round(v * 10) / 10;
+      document.getElementById('rngEye').value = state.eyeHeight;
+      from3d = true; updateUI(); from3d = false;
+    }
+  }
 });
 
 if (planImg.complete && planImg.naturalWidth === 0){
@@ -1299,7 +1390,7 @@ function updateUI(){
   $('#valAz').textContent = `${az}° (${dirKr(az)})`;
   $('#valDist').textContent = `${state.frontDist}m`;
   $('#valOffset').textContent = state.frontOffset === 0
-    ? '정면 0° (직접 차폐)'
+    ? '정면 0° (상가 정면)'
     : `${state.frontOffset > 0 ? '우측' : '좌측'} ${state.frontOffset > 0 ? '+' : ''}${state.frontOffset}°`;
   $('#valEye').textContent = `${state.eyeHeight}m`;
   $('#bearingSummary').textContent = `거실 ${az}° (${dirKr(az)}) · 6층 눈높이 ${state.eyeHeight}m`;
@@ -1332,6 +1423,7 @@ function updateUI(){
 
   drawPlanCone(r);
   renderScene();
+  if (!from3d && !force2d) push3dState();
 }
 
 function selectRoom(idx){
@@ -1366,6 +1458,7 @@ document.querySelectorAll('.preset-btn[data-time]').forEach(btn => {
     state.hour = Number(btn.dataset.time);
     document.querySelectorAll('.preset-btn[data-time]').forEach(b => b.classList.toggle('active', b === btn));
     renderScene();
+    push3dState();
   });
 });
 
@@ -1389,6 +1482,7 @@ $('#labelToggleBtn').addEventListener('click', e => {
   state.showLabels = !state.showLabels;
   e.currentTarget.textContent = state.showLabels ? '지명 표기 ON' : '지명 표기 OFF';
   renderScene();
+  push3dState();
 });
 
 let dragging = false, lastX = 0;
